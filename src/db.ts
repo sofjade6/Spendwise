@@ -112,12 +112,25 @@ export interface Mouvement {
   creeLe: number
 }
 
+/**
+ * Case libre du journal : un montant noté pour le mois, avec un nom si l'on
+ * veut. Elle ne compte dans aucun calcul.
+ */
+export interface CaseLibre {
+  /** Mois concerné, AAAA-MM. */
+  mois: string
+  libelle?: string
+  /** Centimes. */
+  montant?: number
+}
+
 const db = new Dexie('spendwise') as Dexie & {
   categories: EntityTable<Categorie, 'id'>
   operations: EntityTable<Operation, 'id'>
   recurrences: EntityTable<Recurrence, 'id'>
   pots: EntityTable<Pot, 'id'>
   mouvements: EntityTable<Mouvement, 'id'>
+  cases: EntityTable<CaseLibre, 'mois'>
 }
 
 db.version(1).stores({
@@ -181,6 +194,8 @@ db.version(3)
       .filter((c) => !!c.epargne && c.nom === 'Mis de côté')
       .modify({ nom: MIS_DE_COTE.nom })
   })
+
+db.version(4).stores({ cases: 'mois' })
 
 // `populate` ne s'exécute qu'à la création de la base : supprimer toutes ses
 // catégories ne les fait pas revenir à l'ouverture suivante.

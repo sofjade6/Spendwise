@@ -1,5 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Link } from 'react-router-dom'
+import CaseLibre from '../composants/CaseLibre'
 import LigneOperation from '../composants/LigneOperation'
 import { useSuppression } from '../composants/Annulation'
 import NavMois, { useMois } from '../composants/NavMois'
@@ -100,6 +101,8 @@ export default function Journal() {
           </dl>
         </section>
       )}
+
+      <CaseLibre mois={mois} />
 
       {/* Un mois futur a presque toujours des échéances d'abonnements prévues :
           c'est l'absence de saisie propre qui le rend « à préparer ». */}

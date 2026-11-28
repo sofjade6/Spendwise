@@ -1,4 +1,4 @@
-import db, { MAISON, MIS_DE_COTE, type Categorie, type Mouvement, type Operation, type Pot, type Recurrence } from '../db'
+import db, { MAISON, MIS_DE_COTE, type CaseLibre, type Categorie, type Mouvement, type Operation, type Pot, type Recurrence } from '../db'
 
 /** Version du format d'export, pour pouvoir migrer un jour sans casser l'ancien. */
 export const FORMAT = 2
@@ -13,15 +13,18 @@ export interface Sauvegarde {
   /** Absents des sauvegardes au format 1, antérieures à l'épargne. */
   pots: Pot[]
   mouvements: Mouvement[]
+  /** Absentes des sauvegardes antérieures à la case libre du journal. */
+  cases?: CaseLibre[]
 }
 
 export async function construireSauvegarde(): Promise<Sauvegarde> {
-  const [categories, operations, recurrences, pots, mouvements] = await Promise.all([
+  const [categories, operations, recurrences, pots, mouvements, cases] = await Promise.all([
     db.categories.toArray(),
     db.operations.toArray(),
     db.recurrences.toArray(),
     db.pots.toArray(),
     db.mouvements.toArray(),
+    db.cases.toArray(),
   ])
   return {
     format: FORMAT,
@@ -32,6 +35,7 @@ export async function construireSauvegarde(): Promise<Sauvegarde> {
     recurrences,
     pots,
     mouvements,
+    cases,
   }
 }
 
@@ -97,7 +101,7 @@ function migrer(s: Sauvegarde): Sauvegarde {
  * vers des catégories disparues.
  */
 export async function restaurer(s: Sauvegarde): Promise<void> {
-  const tables = [db.categories, db.operations, db.recurrences, db.pots, db.mouvements]
+  const tables = [db.categories, db.operations, db.recurrences, db.pots, db.mouvements, db.cases]
   await db.transaction('rw', tables, async () => {
     await Promise.all(tables.map((t) => t.clear()))
     await db.categories.bulkPut(s.categories)
@@ -105,6 +109,7 @@ export async function restaurer(s: Sauvegarde): Promise<void> {
     await db.recurrences.bulkPut(s.recurrences)
     await db.pots.bulkPut(s.pots)
     await db.mouvements.bulkPut(s.mouvements)
+    await db.cases.bulkPut(s.cases ?? [])
   })
 }
 
