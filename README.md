@@ -18,7 +18,8 @@ aucun serveur, aucun envoi de données bancaires.
 - **Budgets** : un plafond mensuel par catégorie, une jauge qui prévient à 80 %
   et signale le dépassement, et un repère de la part du mois écoulée.
 - **Épargne** : des pots (Livret A, Vacances…) avec objectif facultatif. Une
-  dépense de la catégorie « Mis de côté » alimente le pot choisi ; ajouts et
+  dépense de la catégorie « Épargne » compte dans l'épargne du mois et alimente
+  le pot choisi s'il y en a un ; ajouts et
   retraits directs possibles, historique complet.
 - **Abonnements** : loyer, forfaits, salaire, virement d'épargne… Les échéances
   passées sont ajoutées au journal automatiquement à chaque ouverture (un 31

@@ -61,13 +61,11 @@ export default function Import() {
     if (!lecture) return null
     const empreintes = lecture.valides.map((v) => v.empreinte)
     const deja = await db.operations.where('empreinte').anyOf(empreintes).toArray()
-    // Une mise de côté apprise garde aussi son pot : sans lui, la ligne
-    // importée sortirait du compte sans arriver nulle part.
+    // Une épargne apprise garde aussi son pot : le virement mensuel vers le
+    // Livret A retombe dans le Livret A.
     const appris = new Map<string, { categorieId: number; potId?: number }>()
     const ops = await db.operations.orderBy('date').toArray()
-    const epargne = new Set(categories?.filter((c) => c.epargne).map((c) => c.id))
     for (const o of ops) {
-      if (epargne.has(o.categorieId) && o.potId === undefined) continue
       appris.set(`${o.sens}|${cleLibelle(o.libelle)}`, { categorieId: o.categorieId, potId: o.potId })
     }
 
@@ -304,9 +302,7 @@ export default function Import() {
                         onChange={(e) => setChoixCategorie(new Map(choixCategorie).set(l.empreinte, Number(e.target.value)))}
                       >
                         {categories
-                          // « Mis de côté » demande un pot, qui ne se choisit pas
-                          // ici : il n'est proposé que s'il a été appris avec le sien.
-                          .filter((c) => c.sens === l.sens && !c.archivee && (!c.epargne || c.id === l.categorieId))
+                          .filter((c) => c.sens === l.sens && !c.archivee)
                           .map((c) => (
                             <option key={c.id} value={c.id}>{c.nom}</option>
                           ))}

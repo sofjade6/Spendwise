@@ -60,8 +60,7 @@ export default function Operation() {
   const categorie = categories.find((c) => c.id === categorieId)
   const epargne = !!categorie?.epargne
   const valide =
-    centimes !== null && centimes > 0 && categorieValide && /^\d{4}-\d{2}-\d{2}$/.test(date) &&
-    (!epargne || pots.some((p) => p.id === potId))
+    centimes !== null && centimes > 0 && categorieValide && /^\d{4}-\d{2}-\d{2}$/.test(date)
 
   function changerSens(s: Sens) {
     setSens(s)
@@ -136,11 +135,11 @@ export default function Operation() {
 
         {epargne && (
           <div className="carte">
-            <span className="carte-titre">Dans quel pot ?</span>
+            <span className="carte-titre">Dans quel pot ? <small className="facultatif">facultatif</small></span>
             {pots.length === 0 ? (
               <p className="note">
-                Aucun pot d’épargne pour l’instant. <Link to="/epargne/nouveau">Crée un pot</Link> (Livret A,
-                Vacances…) pour y ranger cette somme.
+                Cette somme compte dans ton épargne. Pour la ranger quelque part (Livret A, Vacances…),{' '}
+                <Link to="/epargne/nouveau">crée un pot</Link>.
               </p>
             ) : (
               <div className="choix-categories" role="radiogroup" aria-label="Pot d’épargne">
@@ -151,7 +150,9 @@ export default function Operation() {
                     role="radio"
                     aria-checked={p.id === potId}
                     className="choix-categorie"
-                    onClick={() => setPotId(p.id)}
+                    // Toucher le pot choisi le désélectionne : l'épargne
+                    // compte alors sans être rangée dans un pot.
+                    onClick={() => setPotId(potId === p.id ? undefined : p.id)}
                   >
                     <Pastille teinte={p.teinte} />
                     {p.nom}

@@ -72,10 +72,12 @@ export function analyser(texte: string): Sauvegarde {
 /**
  * Met une sauvegarde au format 1 au niveau de la base actuelle, comme la
  * migration de Dexie l'a fait pour les données de l'appareil : groupe des
- * catégories, catégorie « Mis de côté », pots vides.
+ * catégories, catégorie d'épargne, pots vides. L'ancien nom « Mis de côté »
+ * devient « Épargne » quel que soit le format, comme sur l'appareil.
  */
 function migrer(s: Sauvegarde): Sauvegarde {
-  if (s.format >= 2) return s
+  const renommer = (c: Categorie) => (c.epargne && c.nom === 'Mis de côté' ? { ...c, nom: MIS_DE_COTE.nom } : c)
+  if (s.format >= 2) return { ...s, categories: s.categories.map(renommer) }
   const categories = s.categories.map((c) =>
     c.sens === 'depense' && !c.groupe ? { ...c, groupe: MAISON.has(c.nom) ? ('maison' as const) : ('apart' as const) } : c,
   )

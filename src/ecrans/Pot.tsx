@@ -119,7 +119,7 @@ export default function Pot() {
           </div>
           <p className="note">
             Ajout ou retrait direct sur le pot, sans passer par le journal. Pour mettre de côté une
-            partie du mois, ajoute plutôt une dépense <b>Mis de côté</b> : elle compte aussi dans le
+            partie du mois, ajoute plutôt une dépense <b>Épargne</b> : elle compte aussi dans le
             reste du mois.
           </p>
           <div className="actions">

@@ -43,21 +43,21 @@ export default function Journal() {
             {euros(Math.abs(t.prevu))} encore à venir
           </p>
         )}
+        {/* L'argent mis de côté est sorti des dépenses : affiché à part, il
+            n'est pas compté deux fois. Le solde, lui, ne change pas. */}
         <div className="banniere-flux">
           <span className="flux">
-            <span className="flux-fleche" aria-hidden="true">↓</span>
-            <span>
-              <small>Revenus</small>
-              {euros(t.revenus)}
-            </span>
+            <small><span className="flux-fleche" aria-hidden="true">↓</span>Revenus</small>
+            {euros(t.revenus)}
           </span>
           <span className="flux">
-            <span className="flux-fleche" aria-hidden="true">↑</span>
-            <span>
-              <small>Dépenses</small>
-              {euros(t.depenses)}
-            </span>
+            <small><span className="flux-fleche" aria-hidden="true">↑</span>Dépenses</small>
+            {euros(t.depenses - t.misDeCote)}
           </span>
+          <Link className="flux flux-epargne" to="/epargne">
+            <small><span className="flux-fleche" aria-hidden="true">→</span>Épargne</small>
+            {euros(t.misDeCote)}
+          </Link>
         </div>
       </section>
 

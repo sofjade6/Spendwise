@@ -50,7 +50,6 @@ export default function Abonnement() {
   const j = Number(jour)
   const epargne = !!categories.find((c) => c.id === categorieId)?.epargne
   const valide =
-    (!epargne || pots.some((p) => p.id === potId)) &&
     centimes !== null && centimes > 0 &&
     libelle.trim() !== '' &&
     categories.some((c) => c.id === categorieId && c.sens === sens) &&
@@ -155,11 +154,11 @@ export default function Abonnement() {
 
         {epargne && (
           <div className="carte">
-            <span className="carte-titre">Dans quel pot ?</span>
+            <span className="carte-titre">Dans quel pot ? <small className="facultatif">facultatif</small></span>
             {pots.length === 0 ? (
               <p className="note">
-                Aucun pot d’épargne pour l’instant. <Link to="/epargne/nouveau">Crée un pot</Link> pour y
-                verser cette somme chaque mois.
+                Cette somme comptera chaque mois dans ton épargne. Pour la ranger quelque part,{' '}
+                <Link to="/epargne/nouveau">crée un pot</Link>.
               </p>
             ) : (
               <div className="choix-categories" role="radiogroup" aria-label="Pot d’épargne">
@@ -170,7 +169,9 @@ export default function Abonnement() {
                     role="radio"
                     aria-checked={p.id === potId}
                     className="choix-categorie"
-                    onClick={() => setPotId(p.id)}
+                    // Toucher le pot choisi le désélectionne : l'épargne
+                    // compte alors sans être rangée dans un pot.
+                    onClick={() => setPotId(potId === p.id ? undefined : p.id)}
                   >
                     <Pastille teinte={p.teinte} />
                     {p.nom}

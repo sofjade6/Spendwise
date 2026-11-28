@@ -64,12 +64,35 @@ export function etatDesPots(pots: Pot[], ops: Operation[], mouvements: Mouvement
   })
 }
 
+export interface Epargne {
+  pots: EtatPot[]
+  /**
+   * Épargne saisie dans le journal sans pot choisi. Elle fait partie du total
+   * de côté même si elle n'est rangée nulle part.
+   */
+  sansPot: { solde: number; prevu: number }
+}
+
 /** Tout ce qu'il faut pour afficher l'épargne, en une lecture. */
-export async function lireEpargne(): Promise<EtatPot[]> {
-  const [pots, ops, mouvements] = await Promise.all([
+export async function lireEpargne(): Promise<Epargne> {
+  const [pots, categories, mouvements] = await Promise.all([
     db.pots.orderBy('ordre').toArray(),
-    db.operations.where('potId').above(0).toArray(),
+    db.categories.filter((c) => !!c.epargne).toArray(),
     db.mouvements.toArray(),
   ])
-  return etatDesPots(pots, ops, mouvements)
+  const ids = categories.map((c) => c.id!)
+  const [avecPot, epargneJournal] = await Promise.all([
+    db.operations.where('potId').above(0).toArray(),
+    ids.length ? db.operations.where('categorieId').anyOf(ids).toArray() : Promise.resolve([]),
+  ])
+
+  const aujourdhui = cleDuJour()
+  const sansPot = { solde: 0, prevu: 0 }
+  for (const o of epargneJournal) {
+    if (o.potId !== undefined && pots.some((p) => p.id === o.potId)) continue
+    const montant = o.sens === 'depense' ? o.montant : -o.montant
+    if (o.date > aujourdhui) sansPot.prevu += montant
+    else sansPot.solde += montant
+  }
+  return { pots: etatDesPots(pots, avecPot, mouvements), sansPot }
 }

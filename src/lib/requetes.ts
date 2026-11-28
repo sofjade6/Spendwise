@@ -35,7 +35,7 @@ export interface Totaux {
   maison: number
   /** Dépenses des catégories À part, mises de côté comprises. */
   apart: number
-  /** Dont mis de côté dans les pots d'épargne. */
+  /** Dont épargne (catégorie d'épargne, avec ou sans pot). */
   misDeCote: number
   /** Solde des opérations encore à venir (négatif si ce sont des dépenses). */
   prevu: number

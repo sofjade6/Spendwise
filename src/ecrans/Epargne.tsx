@@ -5,11 +5,12 @@ import { euros } from '../lib/argent'
 import { lireEpargne } from '../lib/epargne'
 
 export default function Epargne() {
-  const etats = useLiveQuery(lireEpargne)
-  if (!etats) return <main className="vue" />
+  const epargne = useLiveQuery(lireEpargne)
+  if (!epargne) return <main className="vue" />
 
-  const total = etats.reduce((s, e) => s + e.solde, 0)
-  const prevu = etats.reduce((s, e) => s + e.prevu, 0)
+  const { pots: etats, sansPot } = epargne
+  const total = etats.reduce((s, e) => s + e.solde, 0) + sansPot.solde
+  const prevu = etats.reduce((s, e) => s + e.prevu, 0) + sansPot.prevu
 
   return (
     <main className="vue">
@@ -31,10 +32,26 @@ export default function Epargne() {
         )}
       </section>
 
+      {(sansPot.solde !== 0 || sansPot.prevu !== 0) && (
+        <section className="carte pot">
+          <div className="pot-tete">
+            <Avatar nom="É" teinte={0} />
+            <span className="ligne-nom">
+              Sans pot
+              <span className="ligne-detail">
+                Épargne du journal rangée nulle part
+                {sansPot.prevu !== 0 && ` · ${sansPot.prevu > 0 ? '+' : '−'}${euros(Math.abs(sansPot.prevu))} prévus`}
+              </span>
+            </span>
+            <span className="pot-solde">{euros(sansPot.solde)}</span>
+          </div>
+        </section>
+      )}
+
       {etats.length === 0 ? (
         <p className="vide">
           Crée un pot par usage (Livret A, Vacances, Urgence…) avec ce qu’il contient déjà. Ensuite,
-          une dépense de la catégorie <b>Mis de côté</b> dans le journal l’alimente toute seule.
+          une dépense de la catégorie <b>Épargne</b> dans le journal l’alimente toute seule.
         </p>
       ) : (
         <section className="pots">

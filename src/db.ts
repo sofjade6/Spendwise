@@ -28,8 +28,8 @@ export interface Categorie {
   /** Pour une dépense : Maison ou À part. Absent pour un revenu. */
   groupe?: Groupe
   /**
-   * Catégorie de mise de côté : ses opérations demandent un pot d'épargne
-   * et l'alimentent.
+   * Catégorie d'épargne : ses opérations comptent dans l'épargne du mois, et
+   * alimentent le pot choisi s'il y en a un.
    */
   epargne?: boolean
   /** Une catégorie archivée disparaît des choix mais reste sur ses opérations. */
@@ -133,8 +133,8 @@ db.version(1).stores({
 /** Groupe proposé pour les catégories de départ, par nom. */
 export const MAISON = new Set(['Logement', 'Courses', 'Transport', 'Santé', 'Abonnements'])
 
-/** Catégorie de mise de côté, créée avec la base ou à la migration. */
-export const MIS_DE_COTE = { nom: 'Mis de côté', sens: 'depense', teinte: 3, groupe: 'apart', epargne: true } as const
+/** Catégorie d'épargne, créée avec la base ou à la migration. */
+export const MIS_DE_COTE = { nom: 'Épargne', sens: 'depense', teinte: 3, groupe: 'apart', epargne: true } as const
 
 /** Catégories créées à la première ouverture. Modifiables ensuite dans Réglages. */
 const DEPART: Omit<Categorie, 'id' | 'ordre'>[] = [
@@ -169,6 +169,17 @@ db.version(2)
     })
     const dernier = await categories.orderBy('ordre').last()
     await categories.add({ ...MIS_DE_COTE, ordre: (dernier?.ordre ?? 0) + 1 })
+  })
+
+// La catégorie d'épargne s'appelait « Mis de côté » : on la renomme, sauf si
+// l'utilisateur lui a déjà donné un autre nom.
+db.version(3)
+  .stores({})
+  .upgrade(async (tx) => {
+    await tx
+      .table<Categorie, number>('categories')
+      .filter((c) => !!c.epargne && c.nom === 'Mis de côté')
+      .modify({ nom: MIS_DE_COTE.nom })
   })
 
 // `populate` ne s'exécute qu'à la création de la base : supprimer toutes ses
