@@ -19,6 +19,15 @@
     <meta name="theme-color" content="#f4f5f3" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0d1013" media="(prefers-color-scheme: dark)" />
 
+    <!-- Thème choisi dans les Réglages, posé avant le premier rendu : appliqué
+         plus tard par React, la page clignoterait en clair au démarrage. -->
+    <script>
+      try {
+        var t = localStorage.getItem('spendwise.theme')
+        if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t)
+      } catch (e) {}
+    </script>
+
     <link rel="icon" type="image/png" href="/icons/icon-192.png" />
     <title>Spendwise</title>
   </head>

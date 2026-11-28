@@ -1,10 +1,23 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Sauvegarde from '../composants/Sauvegarde'
+import { choisirTheme, lireTheme, type Theme } from '../lib/theme'
+
+const THEMES: { valeur: Theme; nom: string }[] = [
+  { valeur: 'auto', nom: 'Auto' },
+  { valeur: 'light', nom: 'Clair' },
+  { valeur: 'dark', nom: 'Sombre' },
+]
 
 export default function Reglages() {
   const [persistant, setPersistant] = useState<boolean | null>(null)
   const [place, setPlace] = useState<string | null>(null)
+  const [theme, setTheme] = useState(lireTheme)
+
+  function changerTheme(t: Theme) {
+    choisirTheme(t)
+    setTheme(t)
+  }
 
   useEffect(() => {
     if (!navigator.storage?.estimate) return
@@ -24,6 +37,25 @@ export default function Reglages() {
         <span className="vue-date">Spendwise</span>
         <h1 className="vue-titre">Réglages</h1>
       </header>
+
+      <section className="carte">
+        <h2 className="carte-titre">Apparence</h2>
+        <div className="segments segments-3" role="radiogroup" aria-label="Thème">
+          {THEMES.map(({ valeur, nom }) => (
+            <button
+              key={valeur}
+              type="button"
+              role="radio"
+              className="segment"
+              aria-checked={theme === valeur}
+              onClick={() => changerTheme(valeur)}
+            >
+              {nom}
+            </button>
+          ))}
+        </div>
+        <p className="note">Auto suit le réglage clair ou sombre du téléphone.</p>
+      </section>
 
       <section className="carte lignes">
         <Link to="/reglages/categories" className="ligne">

@@ -41,8 +41,11 @@
   --barre-hauteur: 3.5rem;
 }
 
+/* Thème sombre : suit le système, sauf si un thème est imposé dans les
+   Réglages (attribut data-theme sur <html>). Les mêmes valeurs sont écrites
+   deux fois : une fois sous la requête média, une fois pour le choix forcé. */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme='light']) {
     color-scheme: dark;
 
     --fond: #0d1013;
@@ -70,6 +73,35 @@
     --alerte: #eb6263;
     --positif: #53c556;
   }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --fond: #0d1013;
+  --carte: #161a1e;
+  --carte-creuse: #1e2429;
+  --trait: #262d32;
+  --trait-fort: #3a444a;
+
+  --encre: #e8ecea;
+  --encre-douce: #b2bcb8;
+  --encre-muette: #828e89;
+
+  /* Mêmes teintes, calées pour le fond sombre — pas une inversion. */
+  --t0: #5f6863;
+  --t1: #338ced;
+  --t2: #e76624;
+  --t3: #00a888;
+  --t4: #d28e05;
+  --t5: #e24d8b;
+  --t6: #0aac23;
+  --t7: #9887ef;
+  --t8: #eb6263;
+
+  --attention: #fbb315;
+  --alerte: #eb6263;
+  --positif: #53c556;
 }
 
 *,
@@ -591,7 +623,8 @@ input {
   color: var(--encre-douce);
 }
 
-.segment[aria-pressed='true'] {
+.segment[aria-pressed='true'],
+.segment[aria-checked='true'] {
   background: var(--encre);
   border-color: var(--encre);
   color: var(--fond);
@@ -1203,4 +1236,9 @@ a.bouton {
 .histo-etiquette {
   font-size: 8.5px;
   letter-spacing: -0.02em;
+}
+
+.carte .segments.segments-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
 }
