@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import Avatar from '../composants/Avatar'
 import NavMois, { useMois } from '../composants/NavMois'
 import { euros, eurosSignes } from '../lib/argent'
-import { cleDuJour, libelleJour, moisCourant } from '../lib/dates'
+import { cleDuJour, decalerMois, libelleJour, moisCourant } from '../lib/dates'
 import { estPrevue, operationsDuMois, parId, toutesCategories, totaliser, type Ligne } from '../lib/requetes'
 import db from '../db'
 
@@ -86,6 +86,14 @@ export default function Journal() {
         </section>
       )}
 
+      {/* Un mois futur a presque toujours des échéances d'abonnements prévues :
+          c'est l'absence de saisie propre qui le rend « à préparer ». */}
+      {futur && !ops.some((o) => !o.virtuelle) && (
+        <Link className="bouton discret" to={`/copier?vers=${mois}`}>
+          Copier un mois type ici
+        </Link>
+      )}
+
       {ops.length === 0 ? (
         <p className="vide">
           {futur
@@ -136,6 +144,12 @@ export default function Journal() {
             </section>
           )
         })
+      )}
+
+      {ops.some((o) => !o.virtuelle) && (
+        <Link className="lien-copier" to={`/copier?depuis=${mois}&vers=${decalerMois(mois, 1)}`}>
+          Copier ce mois vers un autre
+        </Link>
       )}
 
       <Link className="fab" to={`/operation/nouvelle?date=${mois}`} aria-label="Ajouter une opération">

@@ -1489,3 +1489,60 @@ a {
   font-weight: 500;
   color: var(--encre-muette);
 }
+
+/* ---------- copie d'un mois ---------- */
+
+.lien-copier {
+  align-self: center;
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  background: var(--carte);
+  box-shadow: var(--ombre);
+  font-size: 0.88rem;
+  font-weight: 650;
+  color: var(--encre-douce);
+  text-decoration: none;
+}
+
+.copie-ligne {
+  align-items: center;
+}
+
+.copie-ligne .ligne-detail {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.copie-montant {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.copie-montant input {
+  width: 5.6rem;
+  padding: 0.4rem 0.5rem;
+  border: 1.5px solid transparent;
+  border-radius: var(--rayon-petit);
+  background: var(--carte-creuse);
+  text-align: right;
+  font-size: 16px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.copie-montant input:focus {
+  outline: none;
+  border-color: var(--t1);
+}
+
+.copie-montant input[aria-invalid='true'] {
+  border-color: var(--alerte);
+}
+
+.copie-ligne.ecartee .copie-montant {
+  opacity: 0.45;
+}

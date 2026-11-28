@@ -10,6 +10,7 @@ import Reglages from './ecrans/Reglages'
 import Categories from './ecrans/Categories'
 import CategorieEcran from './ecrans/Categorie'
 import Import from './ecrans/Import'
+import Copier from './ecrans/Copier'
 import Epargne from './ecrans/Epargne'
 import Pot from './ecrans/Pot'
 import PotForm from './ecrans/PotForm'
@@ -113,6 +114,7 @@ export default function App() {
           <Route path="/reglages/categories/nouvelle" element={<CategorieEcran />} />
           <Route path="/reglages/categories/:id" element={<CategorieEcran />} />
           <Route path="/import" element={<Import />} />
+          <Route path="/copier" element={<Copier />} />
           <Route path="/epargne" element={<Epargne />} />
           <Route path="/epargne/nouveau" element={<PotForm />} />
           <Route path="/epargne/:id" element={<Pot />} />
