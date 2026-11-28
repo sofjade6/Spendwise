@@ -45,7 +45,6 @@ npm run dev
 | `npm run build`   | vérification TypeScript + build de production |
 | `npm run lint`    | oxlint                                       |
 | `npm run preview` | sert la build de production                  |
-| `npx wrangler deploy` | publie `dist/` sur Cloudflare (assets statiques) |
 
 ## Structure
 
@@ -70,3 +69,16 @@ src/ecrans/         un fichier par écran
 - **Palette des catégories** validée pour le daltonisme (ordre fixe de huit
   teintes, valeurs propres au mode sombre). Le nom de la catégorie est toujours
   écrit à côté de sa couleur.
+
+## Déploiement
+
+Hébergée sur Cloudflare (assets statiques, aucun code serveur). Deux voies :
+
+- **Intégration Git** (comme KcalApp) : projet connecté à ce dépôt, tout push
+  sur `main` déclenche une mise en ligne. Build `npm run build`, sortie
+  `dist`, version de Node lue dans `.node-version`.
+- **À la main** : `npm run build && npx wrangler deploy` (nécessite
+  `npx wrangler login`).
+
+`wrangler.jsonc` sert `index.html` pour toute adresse inconnue (routage côté
+client), et `public/_headers` empêche la mise en cache du service worker.
