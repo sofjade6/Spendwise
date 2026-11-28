@@ -1,0 +1,16 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "spendwise",
+  "compatibility_date": "2026-11-20",
+
+  // Pas de champ `main` : l'app est entièrement statique, aucun code ne
+  // s'exécute côté serveur. Le serveur ne voit donc jamais les dépenses, qui
+  // restent dans l'IndexedDB du téléphone.
+  "assets": {
+    "directory": "./dist/",
+
+    // Les adresses comme /stats ou /operation/12 sont résolues par le routeur
+    // côté client : sans ceci, un accès direct renvoie un 404.
+    "not_found_handling": "single-page-application"
+  }
+}

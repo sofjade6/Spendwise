@@ -1,0 +1,19 @@
+# Le service worker et la page d'entrée doivent être revalidés à chaque visite,
+# sinon une mise à jour de l'app peut mettre des jours à atteindre un téléphone
+# qui a gardé l'ancien service worker en cache.
+/sw.js
+  Cache-Control: no-cache
+
+/registerSW.js
+  Cache-Control: no-cache
+
+/index.html
+  Cache-Control: no-cache
+
+/manifest.webmanifest
+  Cache-Control: no-cache
+
+# Ces fichiers portent une empreinte dans leur nom : ils ne changent jamais
+# sans changer d'URL.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
