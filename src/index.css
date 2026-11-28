@@ -1,23 +1,38 @@
-/* Jetons de l'app.
-   La couleur est réservée aux données : chaque catégorie porte une teinte de
-   la palette, tout le reste du chrome est en encre neutre. */
+/* Spendwise — feuille de style.
+
+   Identité : un bleu nuit profond pour la marque (bandeau du solde, barre
+   d'onglets, bouton d'ajout) relevé d'un vert citron, sur un fond gris
+   bleuté. Typographie système arrondie, chiffres en sans-serif tabulaires.
+   Les huit teintes de catégorie restent réservées aux données. */
+
 :root {
   color-scheme: light;
 
-  --fond: #f4f5f3;
+  --fond: #f2f3f8;
   --carte: #ffffff;
-  --carte-creuse: #eceeea;
-  --trait: #dcdfd9;
-  --trait-fort: #c2c7bd;
+  --carte-creuse: #eceef5;
+  --trait: #e4e7f0;
+  --trait-fort: #c8cddd;
 
-  --encre: #0f1311;
-  --encre-douce: #4c534f;
-  --encre-muette: #7d857f;
+  --encre: #121527;
+  --encre-douce: #474d66;
+  --encre-muette: #7a8099;
+
+  /* Marque : le bleu nuit porte le blanc et le citron. */
+  --nuit: #151a36;
+  --nuit-2: #232a55;
+  --citron: #c8f560;
+  --sur-nuit: #f4f6ff;
+  --sur-nuit-doux: #a9b0d6;
+
+  /* Bouton principal : bleu nuit en clair, citron en sombre. */
+  --bouton-fond: var(--nuit);
+  --bouton-texte: #ffffff;
 
   /* Palette des catégories, dans un ordre fixe : il a été vérifié pour que
      deux teintes voisines restent distinctes aussi pour un œil daltonien.
-     Les teintes claires (2 à 5) passent sous 3:1 de contraste sur le blanc :
-     c'est pourquoi le nom de la catégorie est toujours écrit à côté. */
+     Les teintes claires (2 à 5) passent sous 3:1 sur le blanc : le nom de
+     la catégorie est donc toujours écrit à côté. */
   --t0: #9aa19c;
   --t1: #257de0;
   --t2: #f47230;
@@ -28,37 +43,54 @@
   --t7: #6a4ce2;
   --t8: #ec4647;
 
-  /* Statuts de budget : distincts des teintes de catégorie, et toujours
-     accompagnés d'un libellé. */
-  --attention: #b97800;
+  /* Encre de l'initiale posée sur chaque teinte : blanc ou presque noir,
+     celui des deux qui contraste le mieux. */
+  --sur-t0: #14161f;
+  --sur-t1: #ffffff;
+  --sur-t2: #14161f;
+  --sur-t3: #14161f;
+  --sur-t4: #14161f;
+  --sur-t5: #14161f;
+  --sur-t6: #ffffff;
+  --sur-t7: #ffffff;
+  --sur-t8: #ffffff;
+
+  /* Statuts : distincts des teintes de catégorie, toujours avec un libellé. */
+  --attention: #a86d00;
   --alerte: #c22f30;
   --positif: #0a7a1d;
 
-  --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --sans: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 
-  --rayon: 14px;
-  --barre-hauteur: 3.5rem;
+  --rayon: 20px;
+  --rayon-petit: 12px;
+  --ombre: 0 1px 2px rgb(18 21 39 / 0.04), 0 4px 16px rgb(18 21 39 / 0.05);
+  --barre-hauteur: 4rem;
 }
 
 /* Thème sombre : suit le système, sauf si un thème est imposé dans les
    Réglages (attribut data-theme sur <html>). Les mêmes valeurs sont écrites
-   deux fois : une fois sous la requête média, une fois pour le choix forcé. */
+   deux fois : sous la requête média, et pour le choix forcé. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
     color-scheme: dark;
 
-    --fond: #0d1013;
-    --carte: #161a1e;
-    --carte-creuse: #1e2429;
-    --trait: #262d32;
-    --trait-fort: #3a444a;
+    --fond: #0b0d17;
+    --carte: #161a2b;
+    --carte-creuse: #1e2337;
+    --trait: #262b42;
+    --trait-fort: #383f5c;
 
-    --encre: #e8ecea;
-    --encre-douce: #b2bcb8;
-    --encre-muette: #828e89;
+    --encre: #eef0f9;
+    --encre-douce: #b4b9d0;
+    --encre-muette: #858ba6;
 
-    /* Mêmes teintes, calées pour le fond sombre — pas une inversion. */
+    --nuit: #1b2147;
+    --nuit-2: #2a3270;
+
+    --bouton-fond: var(--citron);
+    --bouton-texte: #151a36;
+
     --t0: #5f6863;
     --t1: #338ced;
     --t2: #e76624;
@@ -69,26 +101,43 @@
     --t7: #9887ef;
     --t8: #eb6263;
 
+    --sur-t0: #ffffff;
+    --sur-t1: #ffffff;
+    --sur-t2: #14161f;
+    --sur-t3: #14161f;
+    --sur-t4: #14161f;
+    --sur-t5: #ffffff;
+    --sur-t6: #14161f;
+    --sur-t7: #14161f;
+    --sur-t8: #14161f;
+
     --attention: #fbb315;
-    --alerte: #eb6263;
-    --positif: #53c556;
+    --alerte: #f07475;
+    --positif: #6fd36f;
+
+    --ombre: none;
   }
 }
 
 :root[data-theme='dark'] {
   color-scheme: dark;
 
-  --fond: #0d1013;
-  --carte: #161a1e;
-  --carte-creuse: #1e2429;
-  --trait: #262d32;
-  --trait-fort: #3a444a;
+  --fond: #0b0d17;
+  --carte: #161a2b;
+  --carte-creuse: #1e2337;
+  --trait: #262b42;
+  --trait-fort: #383f5c;
 
-  --encre: #e8ecea;
-  --encre-douce: #b2bcb8;
-  --encre-muette: #828e89;
+  --encre: #eef0f9;
+  --encre-douce: #b4b9d0;
+  --encre-muette: #858ba6;
 
-  /* Mêmes teintes, calées pour le fond sombre — pas une inversion. */
+  --nuit: #1b2147;
+  --nuit-2: #2a3270;
+
+  --bouton-fond: var(--citron);
+  --bouton-texte: #151a36;
+
   --t0: #5f6863;
   --t1: #338ced;
   --t2: #e76624;
@@ -99,10 +148,24 @@
   --t7: #9887ef;
   --t8: #eb6263;
 
+  --sur-t0: #ffffff;
+  --sur-t1: #ffffff;
+  --sur-t2: #14161f;
+  --sur-t3: #14161f;
+  --sur-t4: #14161f;
+  --sur-t5: #ffffff;
+  --sur-t6: #14161f;
+  --sur-t7: #14161f;
+  --sur-t8: #14161f;
+
   --attention: #fbb315;
-  --alerte: #eb6263;
-  --positif: #53c556;
+  --alerte: #f07475;
+  --positif: #6fd36f;
+
+  --ombre: none;
 }
+
+/* ---------- base ---------- */
 
 *,
 *::before,
@@ -121,8 +184,7 @@ body {
   color: var(--encre);
   font-family: var(--sans);
   font-size: 16px;
-  line-height: 1.5;
-  /* Evite le rebond elastique de la page entiere en mode standalone. */
+  line-height: 1.45;
   overscroll-behavior-y: none;
 }
 
@@ -136,15 +198,29 @@ button {
   touch-action: manipulation;
 }
 
-input {
+input,
+select {
   font: inherit;
   color: inherit;
 }
 
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
 :focus-visible {
-  outline: 2px solid var(--encre);
+  outline: 2px solid var(--t1);
   outline-offset: 2px;
-  border-radius: 4px;
+  border-radius: 6px;
+}
+
+.visuellement-cache {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 /* ---------- ossature ---------- */
@@ -159,62 +235,218 @@ input {
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
-  padding: calc(env(safe-area-inset-top) + 1.25rem) 1.1rem
-    calc(var(--barre-hauteur) + env(safe-area-inset-bottom) + 2rem);
+  gap: 1.25rem;
+  padding: calc(env(safe-area-inset-top) + 1.4rem) 1rem
+    calc(var(--barre-hauteur) + env(safe-area-inset-bottom) + 2.5rem);
   max-width: 34rem;
   width: 100%;
   margin: 0 auto;
 }
 
+/* Le Journal ouvre sur le bandeau, collé au haut de l'écran. */
+.vue-banniere {
+  padding-top: 0;
+}
+
 .vue-entete {
   display: flex;
   flex-direction: column;
-  gap: 0.15rem;
-}
-
-.vue-date {
-  font-size: 0.78rem;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-  color: var(--encre-muette);
-  font-family: var(--mono);
+  gap: 0.35rem;
 }
 
 .vue-titre {
-  font-size: 1.7rem;
-  font-weight: 650;
-  letter-spacing: -0.02em;
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
 }
 
-/* ---------- barre d'onglets ---------- */
+.vue-surtitre {
+  order: 1;
+  font-size: 0.95rem;
+  color: var(--encre-muette);
+}
+
+.retour {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.35rem 0.8rem 0.35rem 0.6rem;
+  border-radius: 999px;
+  background: var(--carte);
+  box-shadow: var(--ombre);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--encre-douce);
+  text-decoration: none;
+}
+
+/* ---------- bandeau du solde ---------- */
+
+.banniere {
+  margin: 0 -1rem;
+  padding: calc(env(safe-area-inset-top) + 1rem) 1.4rem 1.6rem;
+  border-radius: 0 0 28px 28px;
+  background:
+    radial-gradient(120% 90% at 100% 0%, var(--nuit-2) 0%, transparent 60%),
+    var(--nuit);
+  color: var(--sur-nuit);
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.banniere .mois-nav {
+  align-self: flex-start;
+  margin-bottom: 1.1rem;
+  background: rgb(255 255 255 / 0.1);
+  color: var(--sur-nuit);
+  box-shadow: none;
+}
+
+.banniere .mois-retour {
+  color: var(--citron);
+}
+
+.banniere-libelle {
+  font-size: 0.9rem;
+  color: var(--sur-nuit-doux);
+}
+
+.banniere-solde {
+  font-size: clamp(2.4rem, 11vw, 3.2rem);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+
+.banniere-flux {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin-top: 1rem;
+}
+
+.flux {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: 16px;
+  background: rgb(255 255 255 / 0.08);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.flux small {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--sur-nuit-doux);
+}
+
+.flux-fleche {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.8rem;
+  height: 1.8rem;
+  border-radius: 50%;
+  background: var(--citron);
+  color: var(--nuit);
+  font-size: 0.95rem;
+  font-weight: 800;
+}
+
+.flux:last-child .flux-fleche {
+  background: rgb(255 255 255 / 0.16);
+  color: var(--sur-nuit);
+}
+
+/* ---------- sélecteur de mois ---------- */
+
+.mois-nav {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 0.1rem;
+  padding: 0.2rem;
+  border-radius: 999px;
+  background: var(--carte);
+  box-shadow: var(--ombre);
+}
+
+.mois-fleche {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  font-size: 1.3rem;
+  line-height: 1;
+  color: inherit;
+  text-decoration: none;
+}
+
+.mois-fleche[aria-disabled='true'] {
+  opacity: 0.3;
+  pointer-events: none;
+}
+
+.mois-nom {
+  min-width: 6.5rem;
+  text-align: center;
+  font-weight: 700;
+  font-size: 0.92rem;
+  text-transform: capitalize;
+}
+
+.mois-retour {
+  margin: 0 0.6rem 0 0.2rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--t1);
+  text-decoration: none;
+}
+
+/* ---------- barre d'onglets flottante ---------- */
 
 .onglets {
   position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom) + 0.6rem);
+  transform: translateX(-50%);
   z-index: 10;
+  width: min(calc(100% - 1.5rem), 30rem);
+  height: var(--barre-hauteur);
   display: flex;
-  background: color-mix(in srgb, var(--carte) 88%, transparent);
-  -webkit-backdrop-filter: saturate(180%) blur(18px);
-  backdrop-filter: saturate(180%) blur(18px);
-  border-top: 1px solid var(--trait);
-  padding-bottom: env(safe-area-inset-bottom);
+  align-items: center;
+  padding: 0 0.35rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--nuit) 94%, transparent);
+  -webkit-backdrop-filter: saturate(160%) blur(16px);
+  backdrop-filter: saturate(160%) blur(16px);
+  box-shadow: 0 8px 28px rgb(10 12 30 / 0.28);
 }
 
 .onglet {
   flex: 1;
-  height: var(--barre-hauteur);
+  height: calc(var(--barre-hauteur) - 0.7rem);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.15rem;
-  color: var(--encre-muette);
-  font-size: 0.66rem;
-  letter-spacing: 0.03em;
+  gap: 0.1rem;
+  border-radius: 999px;
+  color: var(--sur-nuit-doux);
+  font-size: 0.62rem;
+  font-weight: 600;
   text-decoration: none;
+  min-width: 0;
 }
 
 .onglet svg {
@@ -222,416 +454,233 @@ input {
   height: 22px;
   stroke: currentColor;
   fill: none;
-  stroke-width: 1.7;
+  stroke-width: 1.9;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
-.onglet[aria-current="page"] {
-  color: var(--encre);
-  font-weight: 600;
+.onglet[aria-current='page'] {
+  background: var(--citron);
+  color: var(--nuit);
+}
+
+/* ---------- bouton d'ajout flottant ---------- */
+
+.fab {
+  position: fixed;
+  right: max(1rem, calc(50% - 16rem));
+  bottom: calc(var(--barre-hauteur) + env(safe-area-inset-bottom) + 1.4rem);
+  z-index: 9;
+  display: grid;
+  place-items: center;
+  width: 3.6rem;
+  height: 3.6rem;
+  border-radius: 50%;
+  background: var(--citron);
+  color: var(--nuit);
+  box-shadow: 0 6px 20px rgb(21 26 54 / 0.35);
+}
+
+.fab svg {
+  width: 26px;
+  height: 26px;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  fill: none;
 }
 
 /* ---------- cartes ---------- */
 
 .carte {
   background: var(--carte);
-  border: 1px solid var(--trait);
   border-radius: var(--rayon);
-  padding: 1.1rem;
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-}
-
-.carte-titre {
-  font-family: var(--mono);
-  font-size: 0.68rem;
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
-  color: var(--encre-muette);
-  font-weight: 600;
-}
-
-/* ---------- chiffre vedette ---------- */
-
-.vedette {
-  display: flex;
-  flex-direction: column;
-  gap: 0.3rem;
-}
-
-.vedette-ligne {
-  display: flex;
-  align-items: baseline;
-  gap: 0.4rem;
-}
-
-.vedette-valeur {
-  font-size: 3.1rem;
-  font-weight: 680;
-  line-height: 1;
-  letter-spacing: -0.035em;
-}
-
-.vedette-unite {
-  font-size: 1rem;
-  color: var(--encre-muette);
-}
-
-.vedette-appui {
-  font-size: 0.92rem;
-  color: var(--encre-douce);
-}
-
-.vedette-appui b {
-  color: var(--encre);
-  font-weight: 600;
-}
-
-.vedette-appui.depasse b {
-  color: var(--alerte);
-}
-
-/* ---------- jauges ---------- */
-
-.jauges {
+  box-shadow: var(--ombre);
+  padding: 1.1rem 1.15rem;
   display: flex;
   flex-direction: column;
   gap: 0.9rem;
 }
 
-.jauge {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
+.carte-titre {
+  font-size: 0.95rem;
+  font-weight: 750;
+  letter-spacing: -0.01em;
 }
 
-/* Etiquette toujours visible : c'est elle qui porte l'identite quand le
-   contraste de la teinte seule ne suffit pas (regle de secours du validateur). */
-.jauge-tete {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 1rem;
+/* Chiffre vedette d'un écran (budgets, abonnements). */
+.chiffre {
+  gap: 0.25rem;
+}
+
+.chiffre .carte-titre {
   font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--encre-muette);
 }
 
-.jauge-nom {
+.chiffre-ligne {
   display: flex;
   align-items: baseline;
-  flex-wrap: wrap;
-  gap: 0.2rem 0.45rem;
+  gap: 0.4rem;
+}
+
+.chiffre-valeur {
+  font-size: 2.6rem;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+}
+
+.chiffre-valeur.negatif {
+  color: var(--alerte);
+}
+
+.chiffre-unite {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--encre-muette);
+}
+
+.chiffre-appui {
+  font-size: 0.9rem;
   color: var(--encre-douce);
 }
 
-.jauge-pastille {
-  align-self: center;
-  width: 9px;
-  height: 9px;
-  border-radius: 2px;
-  background: var(--teinte);
-  flex: none;
-}
-
-.jauge-valeur {
-  font-family: var(--mono);
-  font-variant-numeric: tabular-nums;
-  color: var(--encre-muette);
-  font-size: 0.8rem;
-}
-
-.jauge-valeur b {
+.chiffre-appui b {
   color: var(--encre);
-  font-weight: 600;
 }
 
-.jauge-piste {
-  height: 7px;
-  border-radius: 4px;
-  background: var(--carte-creuse);
-  overflow: hidden;
-}
+/* ---------- listes d'opérations ---------- */
 
-.jauge-remplissage {
-  height: 100%;
-  border-radius: 4px;
-  background: var(--teinte);
-  transition: width 240ms ease-out;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .jauge-remplissage {
-    transition: none;
-  }
-}
-
-/* ---------- repas ---------- */
-
-.repas {
+.groupe {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.55rem;
 }
 
-.repas-tete {
+.groupe-tete {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
   gap: 1rem;
+  padding: 0 0.3rem;
 }
 
-.repas-nom {
-  font-size: 1rem;
-  font-weight: 600;
+.groupe-titre {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--encre-muette);
 }
 
-.repas-kcal {
-  font-family: var(--mono);
-  font-variant-numeric: tabular-nums;
+.groupe-titre::first-letter {
+  text-transform: uppercase;
+}
+
+.groupe-total {
   font-size: 0.82rem;
+  font-weight: 600;
   color: var(--encre-muette);
-}
-
-.repas-vide {
-  font-size: 0.88rem;
-  color: var(--encre-muette);
-  padding: 0.7rem 0.85rem;
-  border: 1px dashed var(--trait-fort);
-  border-radius: 10px;
+  font-variant-numeric: tabular-nums;
 }
 
 .lignes {
-  display: flex;
-  flex-direction: column;
+  gap: 0;
+  padding-top: 0.35rem;
+  padding-bottom: 0.35rem;
 }
 
 .ligne {
   display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 1rem;
-  padding: 0.6rem 0;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.65rem 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.ligne + .ligne {
   border-top: 1px solid var(--trait);
 }
 
-.ligne:first-child {
-  border-top: none;
-}
-
 .ligne-nom {
-  font-size: 0.92rem;
+  flex: 1;
+  min-width: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
 }
 
 .ligne-detail {
   display: block;
-  font-size: 0.76rem;
+  margin-top: 0.05rem;
+  font-size: 0.78rem;
+  font-weight: 500;
   color: var(--encre-muette);
 }
 
-.ligne-kcal {
-  font-family: var(--mono);
+.ligne-montant {
+  font-size: 0.95rem;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
-  font-size: 0.85rem;
   white-space: nowrap;
 }
 
-/* ---------- formulaires & boutons ---------- */
-
-.champ {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1rem;
-  padding: 0.75rem 0;
-  border-top: 1px solid var(--trait);
+.ligne-montant.revenu {
+  color: var(--positif);
 }
 
-.champ:first-of-type {
-  border-top: none;
-}
-
-.champ-nom {
-  font-size: 0.93rem;
-}
-
-.champ-nom small {
-  display: block;
-  font-size: 0.76rem;
-  color: var(--encre-muette);
-}
-
-/* Un sélecteur de date a besoin de plus de place qu'un nombre : à 6,5 rem
-   l'année est tronquée. */
-.champ input[type='date'] {
-  width: auto;
-  min-width: 9.5rem;
-  font-family: var(--mono);
-}
-
-.champ input {
-  width: 6.5rem;
-  text-align: right;
-  font-family: var(--mono);
-  font-variant-numeric: tabular-nums;
-  background: var(--carte-creuse);
-  border: 1px solid var(--trait);
-  border-radius: 8px;
-  padding: 0.45rem 0.6rem;
-  /* 16px minimum, sinon iOS zoome au focus. */
-  font-size: 16px;
-}
-
-.bouton {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.4rem;
-  background: var(--encre);
-  color: var(--fond);
-  border-radius: 10px;
-  padding: 0.7rem 1rem;
-  font-size: 0.92rem;
-  font-weight: 600;
-}
-
-.bouton[disabled] {
-  opacity: 0.45;
-  cursor: default;
-}
-
-.bouton.discret {
-  background: var(--carte-creuse);
-  color: var(--encre);
-  border: 1px solid var(--trait);
-}
-
-.note {
-  font-size: 0.83rem;
-  color: var(--encre-muette);
-  line-height: 1.5;
-}
-
-.note b {
-  color: var(--encre-douce);
-  font-weight: 600;
-}
-
-.etat {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  font-size: 0.85rem;
-  padding: 0.4rem 0;
-}
-
-.etat dt {
-  color: var(--encre-muette);
-}
-
-.etat dd {
-  font-family: var(--mono);
-  font-variant-numeric: tabular-nums;
-  text-align: right;
-}
-
-/* ---------- recherche & resultats ---------- */
-
-.retour {
-  font-size: 0.85rem;
-  color: var(--encre-muette);
-  text-decoration: none;
-  align-self: flex-start;
-  padding: 0.2rem 0;
-}
-
-.recherche input {
-  width: 100%;
-  background: var(--carte);
-  border: 1px solid var(--trait-fort);
-  border-radius: 10px;
-  padding: 0.7rem 0.85rem;
-  /* 16px minimum, sinon iOS zoome au focus. */
-  font-size: 16px;
-  -webkit-appearance: none;
-  appearance: none;
-}
-
-.recherche input::placeholder {
-  color: var(--encre-muette);
-}
-
-.resultats {
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-}
-
-.resultat {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 1rem;
-  text-align: left;
-  width: 100%;
-  padding: 0.75rem 0;
-  border-top: 1px solid var(--trait);
-}
-
-.resultat:first-child {
-  border-top: none;
-}
-
-.resultat-nom {
-  font-size: 0.93rem;
-  line-height: 1.35;
-}
-
-.resultat-groupe {
-  display: block;
-  font-size: 0.75rem;
-  color: var(--encre-muette);
-  margin-top: 0.1rem;
-}
-
-.resultat-kcal {
-  font-family: var(--mono);
-  font-variant-numeric: tabular-nums;
-  font-size: 0.88rem;
-  white-space: nowrap;
-}
-
-.resultat-kcal small {
-  font-size: 0.68rem;
-  color: var(--encre-muette);
-}
-
-/* ---------- selection de repas ---------- */
-
-.segments {
+.avatar {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.4rem;
+  place-items: center;
+  flex: none;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 14px;
+  font-size: 1rem;
+  font-weight: 800;
 }
 
-.segment {
-  padding: 0.55rem 0.5rem;
-  border: 1px solid var(--trait);
-  border-radius: 9px;
-  background: var(--carte-creuse);
-  font-size: 0.85rem;
-  color: var(--encre-douce);
+.avatar[data-teinte='0'] { background: var(--t0); color: var(--sur-t0); }
+.avatar[data-teinte='1'] { background: var(--t1); color: var(--sur-t1); }
+.avatar[data-teinte='2'] { background: var(--t2); color: var(--sur-t2); }
+.avatar[data-teinte='3'] { background: var(--t3); color: var(--sur-t3); }
+.avatar[data-teinte='4'] { background: var(--t4); color: var(--sur-t4); }
+.avatar[data-teinte='5'] { background: var(--t5); color: var(--sur-t5); }
+.avatar[data-teinte='6'] { background: var(--t6); color: var(--sur-t6); }
+.avatar[data-teinte='7'] { background: var(--t7); color: var(--sur-t7); }
+.avatar[data-teinte='8'] { background: var(--t8); color: var(--sur-t8); }
+
+.pastille {
+  display: inline-block;
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--teinte);
 }
 
-.segment[aria-pressed='true'],
-.segment[aria-checked='true'] {
-  background: var(--encre);
-  border-color: var(--encre);
-  color: var(--fond);
+.vide {
+  padding: 1.1rem 1.2rem;
+  border-radius: var(--rayon);
+  border: 1.5px dashed var(--trait-fort);
+  font-size: 0.9rem;
+  color: var(--encre-muette);
+}
+
+.vide a,
+.note a {
+  color: var(--encre);
   font-weight: 600;
+  text-underline-offset: 2px;
 }
 
-/* ---------- actions ---------- */
+.vide b {
+  color: var(--encre);
+}
+
+/* ---------- boutons ---------- */
 
 .actions {
   display: flex;
@@ -643,34 +692,103 @@ input {
   width: 100%;
 }
 
+.bouton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 3.1rem;
+  padding: 0.75rem 1.2rem;
+  border-radius: 999px;
+  background: var(--bouton-fond);
+  color: var(--bouton-texte);
+  font-size: 0.98rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.bouton[disabled] {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.bouton.discret {
+  background: var(--carte-creuse);
+  color: var(--encre);
+}
+
 .bouton.danger {
   background: none;
   color: var(--alerte);
-  border: 1px solid var(--trait-fort);
+  box-shadow: inset 0 0 0 1.5px currentColor;
 }
 
-.ajout-repas {
-  align-self: flex-start;
-  font-size: 0.85rem;
-  color: var(--encre-douce);
-  text-decoration: none;
-  padding: 0.35rem 0;
-}
+/* ---------- formulaires ---------- */
 
-/* Les lignes du journal sont des liens : elles ouvrent la correction. */
-a.ligne,
-a.repas-vide {
-  text-decoration: none;
-  color: inherit;
+.formulaire {
   display: flex;
+  flex-direction: column;
+  gap: 1rem;
 }
 
-a.repas-vide {
+.champ {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.7rem 0;
+}
+
+.champ + .champ,
+.segments + .champ {
+  border-top: 1px solid var(--trait);
+}
+
+.champ-nom {
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.champ-nom small {
+  display: block;
+  font-size: 0.76rem;
+  font-weight: 500;
   color: var(--encre-muette);
 }
 
-/* Le nom d'un aliment a besoin de toute la largeur, contrairement
-   aux champs numériques. */
+.champ input,
+.champ select {
+  width: 6.5rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  background: var(--carte-creuse);
+  border: 1.5px solid transparent;
+  border-radius: var(--rayon-petit);
+  padding: 0.5rem 0.7rem;
+  /* 16px minimum, sinon iOS zoome au focus. */
+  font-size: 16px;
+}
+
+.champ select {
+  width: auto;
+  max-width: 60%;
+}
+
+.champ input:focus,
+.champ select:focus {
+  outline: none;
+  border-color: var(--t1);
+}
+
+.champ input[type='date'] {
+  width: auto;
+  min-width: 9.5rem;
+}
+
+.champ input[aria-invalid='true'] {
+  border-color: var(--alerte);
+}
+
 .champ-large {
   flex-direction: column;
   align-items: stretch;
@@ -680,179 +798,12 @@ a.repas-vide {
 .champ-large input {
   width: 100%;
   text-align: left;
-  font-family: inherit;
-  background: var(--carte-creuse);
-  border: 1px solid var(--trait);
-  border-radius: 8px;
-  padding: 0.55rem 0.7rem;
-  font-size: 16px;
-}
-
-.saisie-manuelle {
-  text-decoration: none;
-  text-align: center;
-}
-
-.avertissement {
-  font-size: 0.85rem;
-  line-height: 1.5;
-  color: var(--encre-douce);
-  border: 1px solid var(--trait-fort);
-  border-left: 3px solid var(--alerte);
-  border-radius: 8px;
-  padding: 0.75rem 0.9rem;
-}
-
-/* ---------- navigation entre les jours ---------- */
-
-.jour-nav {
-  display: grid;
-  grid-template-columns: 2.5rem minmax(0, 1fr) 2.5rem;
-  align-items: center;
-  margin-bottom: 0.2rem;
-}
-
-.jour-fleche {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 2.5rem;
-  font-size: 1.5rem;
-  line-height: 1;
-  color: var(--encre-douce);
-  text-decoration: none;
-  border-radius: 8px;
-}
-
-.jour-fleche[aria-disabled='true'] {
-  opacity: 0.25;
-  pointer-events: none;
-}
-
-.jour-nav .vue-date {
-  text-align: center;
-}
-
-.jour-nav .vue-date small {
-  font-family: var(--sans);
-  letter-spacing: 0;
-  text-transform: none;
-  margin-left: 0.4rem;
-}
-
-.jour-retour {
-  display: block;
-  font-size: 0.8rem;
-  font-weight: 400;
-  letter-spacing: 0;
-  color: var(--encre-muette);
-  margin-top: 0.15rem;
-}
-
-.vedette-bonus {
-  color: var(--encre-muette);
-}
-
-/* Part d'énergie : côté nom, en petit, hors de la police à chiffres —
-   rien ne doit pouvoir se confondre avec la valeur en grammes. */
-.jauge-part {
-  font-family: var(--sans);
-  font-size: 0.74rem;
-  color: var(--encre-muette);
-  white-space: nowrap;
-}
-
-.repas-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 1.1rem;
-  padding-top: 0.15rem;
-}
-
-.repas-actions a {
-  font-size: 0.83rem;
-  color: var(--encre-douce);
-  text-decoration: none;
-}
-
-
-/* ---------- spendwise ---------- */
-
-select {
-  font: inherit;
-  color: inherit;
-  font-size: 16px;
-  background: var(--carte-creuse);
-  border: 1px solid var(--trait);
-  border-radius: 8px;
-  padding: 0.45rem 0.6rem;
-  max-width: 60%;
-}
-
-.visuellement-cache {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-.pastille {
-  display: inline-block;
-  width: 9px;
-  height: 9px;
-  border-radius: 2px;
-  background: var(--teinte);
-  margin-right: 0.45rem;
-  vertical-align: 0.05em;
-  flex: none;
-}
-
-.jauge-nom .pastille {
-  margin-right: 0;
-}
-
-.vedette-valeur.negatif,
-.lecture-valeurs dd.negatif {
-  color: var(--alerte);
-}
-
-.ligne-kcal.revenu {
-  color: var(--positif);
-}
-
-.lien-neutre {
-  color: inherit;
-  text-decoration: none;
-}
-
-a.ligne .ligne-nom {
-  min-width: 0;
-}
-
-.formulaire {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-}
-
-.formulaire .segments {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-.erreur {
-  color: var(--alerte);
-}
-
-.champ select {
-  text-align: right;
 }
 
 .champ.case input {
-  width: 1.3rem;
-  height: 1.3rem;
-  accent-color: var(--encre);
+  width: 1.4rem;
+  height: 1.4rem;
+  accent-color: var(--t1);
 }
 
 /* Le montant est la seule chose qu'on tape à chaque saisie : gros, centré. */
@@ -860,128 +811,253 @@ a.ligne .ligne-nom {
   display: flex;
   align-items: baseline;
   justify-content: center;
-  gap: 0.4rem;
-  padding: 0.5rem 0;
-  font-size: 2.6rem;
-  font-weight: 650;
-  letter-spacing: -0.03em;
+  gap: 0.35rem;
+  padding: 0.4rem 0 0.2rem;
+  font-size: 3rem;
+  font-weight: 800;
+  letter-spacing: -0.035em;
 }
 
 .montant-saisie input {
-  width: 7ch;
+  width: 6.5ch;
   text-align: right;
   background: none;
   border: none;
-  border-bottom: 2px solid var(--trait-fort);
   font-size: inherit;
   font-weight: inherit;
   letter-spacing: inherit;
   font-variant-numeric: tabular-nums;
+  caret-color: var(--t1);
+}
+
+.montant-saisie input::placeholder {
+  color: var(--trait-fort);
 }
 
 .montant-saisie input:focus {
   outline: none;
-  border-bottom-color: var(--encre);
 }
 
 .montant-saisie input[aria-invalid='true'] {
-  border-bottom-color: var(--alerte);
+  color: var(--alerte);
 }
 
 .montant-saisie > span:last-child {
   color: var(--encre-muette);
-  font-size: 1.6rem;
+  font-size: 1.8rem;
+}
+
+/* Interrupteur segmenté : une piste creuse, le choix en relief. */
+.segments {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.2rem;
+  padding: 0.25rem;
+  border-radius: 999px;
+  background: var(--carte-creuse);
+}
+
+.segments-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.segment {
+  padding: 0.55rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--encre-muette);
+}
+
+.segment[aria-pressed='true'],
+.segment[aria-checked='true'] {
+  background: var(--carte);
+  color: var(--encre);
+  box-shadow: 0 1px 3px rgb(18 21 39 / 0.12);
 }
 
 .choix-categories {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem;
+  gap: 0.45rem;
 }
 
 .choix-categorie {
   display: inline-flex;
   align-items: center;
-  padding: 0.45rem 0.7rem;
-  border: 1px solid var(--trait);
+  gap: 0.45rem;
+  padding: 0.5rem 0.85rem;
   border-radius: 999px;
   background: var(--carte-creuse);
-  font-size: 0.88rem;
+  font-size: 0.9rem;
+  font-weight: 600;
   color: var(--encre-douce);
 }
 
 .choix-categorie[aria-checked='true'] {
-  border-color: var(--encre);
-  background: var(--carte);
-  color: var(--encre);
-  font-weight: 600;
-  box-shadow: inset 0 0 0 1px var(--encre);
+  background: var(--nuit);
+  color: var(--sur-nuit);
 }
 
 .teintes {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.6rem;
+  gap: 0.65rem;
 }
 
 .teinte {
-  width: 2.2rem;
-  height: 2.2rem;
-  border-radius: 8px;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 14px;
   background: var(--teinte);
-  border: 2px solid var(--carte);
-  box-shadow: 0 0 0 1px var(--trait);
 }
 
 .teinte[aria-checked='true'] {
-  box-shadow: 0 0 0 2px var(--encre);
+  box-shadow:
+    0 0 0 3px var(--carte),
+    0 0 0 5px var(--encre);
 }
 
-/* ---------- budgets ---------- */
+.note {
+  font-size: 0.85rem;
+  color: var(--encre-muette);
+}
+
+.note b {
+  color: var(--encre-douce);
+}
+
+.erreur {
+  color: var(--alerte);
+}
+
+.avertissement {
+  padding: 0.8rem 0.95rem;
+  border-radius: var(--rayon-petit);
+  background: color-mix(in srgb, var(--alerte) 10%, var(--carte));
+  font-size: 0.88rem;
+  color: var(--encre-douce);
+}
+
+.etat {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.35rem 0;
+  font-size: 0.88rem;
+}
+
+.etat dt {
+  color: var(--encre-muette);
+}
+
+.etat dd {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/* ---------- jauges de budget ---------- */
+
+.jauges {
+  gap: 1.15rem;
+}
+
+.lien-neutre {
+  color: inherit;
+  text-decoration: none;
+}
+
+.jauge {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.jauge-tete {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.8rem;
+}
+
+.jauge-nom {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.5rem;
+  font-size: 0.95rem;
+  font-weight: 650;
+  min-width: 0;
+}
+
+.jauge-valeur {
+  font-size: 0.85rem;
+  color: var(--encre-muette);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.jauge-valeur b {
+  color: var(--encre);
+}
 
 .jauge-piste {
   position: relative;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--carte-creuse);
 }
 
+.jauge-remplissage {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--teinte);
+  transition: width 240ms ease-out;
+}
+
+/* Part du mois écoulée : un repère fin qui dépasse de la piste. */
 .jauge-rythme {
   position: absolute;
-  top: -3px;
-  bottom: -3px;
-  width: 2px;
-  margin-left: -1px;
-  background: var(--encre-douce);
-  border-radius: 1px;
-}
-
-/* La piste porte un trait qui dépasse : on la laisse déborder. */
-.jauges .jauge-piste {
-  overflow: visible;
-}
-
-.jauges .jauge-remplissage {
-  border-radius: 4px;
+  top: -4px;
+  bottom: -4px;
+  width: 3px;
+  margin-left: -1.5px;
+  border-radius: 2px;
+  background: var(--encre);
+  box-shadow: 0 0 0 2px var(--carte);
 }
 
 .jauge-pied {
-  font-size: 0.76rem;
+  font-size: 0.78rem;
   color: var(--encre-muette);
 }
 
 .statut {
-  font-size: 0.72rem;
-  font-weight: 600;
-  padding: 0.05rem 0.4rem;
-  border-radius: 4px;
-  border: 1px solid currentColor;
+  font-size: 0.7rem;
+  font-weight: 750;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  color: var(--carte);
 }
 
 .etat-attention .statut {
-  color: var(--attention);
+  background: var(--attention);
 }
 
-.etat-depasse .statut,
+.etat-depasse .statut {
+  background: var(--alerte);
+}
+
 .etat-depasse .jauge-pied {
   color: var(--alerte);
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jauge-remplissage {
+    transition: none;
+  }
 }
 
 /* ---------- stats ---------- */
@@ -989,30 +1065,51 @@ a.ligne .ligne-nom {
 .lecture {
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
+  gap: 0.5rem;
+}
+
+.lecture .carte-titre::first-letter {
+  text-transform: uppercase;
 }
 
 .lecture-valeurs {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.5rem;
 }
 
+.lecture-valeurs div {
+  padding: 0.55rem 0.65rem;
+  border-radius: var(--rayon-petit);
+  background: var(--carte-creuse);
+  min-width: 0;
+}
+
 .lecture-valeurs dt {
-  font-size: 0.75rem;
+  font-size: 0.72rem;
+  font-weight: 600;
   color: var(--encre-muette);
+}
+
+.lecture-valeurs div:last-child {
+  grid-column: 1 / -1;
 }
 
 .lecture-valeurs dd {
   font-size: 1.05rem;
-  font-weight: 600;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+
+.lecture-valeurs dd.negatif {
+  color: var(--alerte);
 }
 
 .histo {
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
+  gap: 0.5rem;
 }
 
 .histo svg {
@@ -1026,20 +1123,21 @@ a.ligne .ligne-nom {
   display: flex;
   gap: 1rem;
   list-style: none;
-  font-size: 0.78rem;
+  font-size: 0.8rem;
+  font-weight: 600;
   color: var(--encre-douce);
 }
 
 .legende li {
   display: flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: 0.4rem;
 }
 
 .legende-cle {
   width: 10px;
   height: 10px;
-  border-radius: 2px;
+  border-radius: 3px;
 }
 
 .histo .grille {
@@ -1054,14 +1152,22 @@ a.ligne .ligne-nom {
 
 .histo .graduation,
 .histo-etiquette {
-  font-family: var(--mono);
+  font-family: var(--sans);
   font-size: 9.5px;
+  font-weight: 600;
   fill: var(--encre-muette);
   font-variant-numeric: tabular-nums;
 }
 
+/* « juin » et « juil » sont les seules étiquettes de quatre lettres : à cette
+   taille elles tiennent dans leur colonne sans se toucher. */
+.histo-etiquette {
+  font-size: 8.5px;
+}
+
 .histo-cible {
   fill: transparent;
+  rx: 6px;
 }
 
 .histo-mois {
@@ -1070,44 +1176,42 @@ a.ligne .ligne-nom {
 }
 
 .histo-mois:hover .histo-cible,
-.histo-mois:focus-visible .histo-cible {
-  fill: var(--carte-creuse);
-}
-
+.histo-mois:focus-visible .histo-cible,
 .histo-mois.actif .histo-cible {
   fill: var(--carte-creuse);
 }
 
 .histo-mois.actif .histo-etiquette {
   fill: var(--encre);
-  font-weight: 700;
+  font-weight: 800;
 }
 
 .barres {
   display: flex;
   flex-direction: column;
-  gap: 0.85rem;
+  gap: 0.95rem;
 }
 
 .barre {
   display: flex;
   flex-direction: column;
-  gap: 0.3rem;
+  gap: 0.35rem;
 }
 
 .barre-piste {
-  height: 8px;
+  height: 10px;
 }
 
 .barre-remplissage {
   height: 100%;
-  min-width: 2px;
+  min-width: 4px;
+  border-radius: 0 999px 999px 0;
   background: var(--teinte);
-  border-radius: 0 4px 4px 0;
 }
 
 .tableau-details summary {
-  font-size: 0.83rem;
+  font-size: 0.85rem;
+  font-weight: 600;
   color: var(--encre-douce);
   cursor: pointer;
 }
@@ -1116,12 +1220,12 @@ a.ligne .ligne-nom {
   width: 100%;
   margin-top: 0.6rem;
   border-collapse: collapse;
-  font-size: 0.82rem;
+  font-size: 0.85rem;
 }
 
 .tableau th,
 .tableau td {
-  padding: 0.35rem 0;
+  padding: 0.4rem 0;
   border-top: 1px solid var(--trait);
   text-align: right;
   font-variant-numeric: tabular-nums;
@@ -1152,6 +1256,10 @@ a.ligne .ligne-nom {
   cursor: pointer;
 }
 
+.carte .segments {
+  margin: 0.4rem 0;
+}
+
 .apercu {
   display: flex;
   flex-direction: column;
@@ -1160,85 +1268,52 @@ a.ligne .ligne-nom {
 .apercu-ligne {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
-  gap: 0.7rem;
+  gap: 0.75rem;
   align-items: start;
-  padding: 0.6rem 0;
+  padding: 0.7rem 0;
+}
+
+.apercu-ligne + .apercu-ligne {
   border-top: 1px solid var(--trait);
 }
 
-.apercu-ligne:first-child {
-  border-top: none;
-}
-
 .apercu-ligne input[type='checkbox'] {
-  width: 1.15rem;
-  height: 1.15rem;
-  margin-top: 0.15rem;
-  accent-color: var(--encre);
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: 0.1rem;
+  accent-color: var(--t1);
 }
 
 .apercu-ligne.ecartee .apercu-texte,
-.apercu-ligne.ecartee .ligne-kcal {
+.apercu-ligne.ecartee .ligne-montant {
   opacity: 0.45;
 }
 
 .apercu-texte {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: 0.3rem;
   min-width: 0;
-  word-break: break-word;
 }
 
 .apercu-categorie {
   align-self: flex-start;
   max-width: 100%;
+  padding: 0.3rem 0.65rem;
+  border: none;
+  border-radius: 999px;
+  background: var(--carte-creuse);
   font-size: 16px;
-  padding: 0.25rem 0.5rem;
 }
 
-/* Le bouton d'import reste à portée de pouce au-dessus de la barre d'onglets,
-   même au bout d'un relevé de deux cents lignes. */
+/* Le bouton d'import reste à portée de pouce au-dessus de la barre
+   d'onglets, même au bout d'un relevé de deux cents lignes. */
 .actions-collees {
   position: sticky;
-  bottom: calc(var(--barre-hauteur) + env(safe-area-inset-bottom) + 0.75rem);
+  bottom: calc(var(--barre-hauteur) + env(safe-area-inset-bottom) + 1.3rem);
   z-index: 5;
 }
 
-/* ---------- retouches ---------- */
-
-a.bouton {
-  text-decoration: none;
-}
-
-.note a,
-.repas-vide a {
-  color: var(--encre);
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-
-.formulaire .segments,
-.carte .segments {
-  margin: 0.6rem 0 0.2rem;
-}
-
-.lecture-valeurs dd {
-  font-size: min(1.05rem, 4.3vw);
-}
-
-.jauge-valeur {
-  white-space: nowrap;
-}
-
-/* « juin » et « juil » sont les seules étiquettes de quatre lettres : à cette
-   taille elles tiennent dans leur colonne sans se toucher. */
-.histo-etiquette {
-  font-size: 8.5px;
-  letter-spacing: -0.02em;
-}
-
-.carte .segments.segments-3 {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin: 0;
+.actions-collees .bouton {
+  box-shadow: 0 6px 20px rgb(21 26 54 / 0.3);
 }

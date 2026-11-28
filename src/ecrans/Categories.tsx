@@ -1,7 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Link } from 'react-router-dom'
 import type { Categorie } from '../db'
-import Pastille from '../composants/Pastille'
+import Avatar from '../composants/Avatar'
 import { euros } from '../lib/argent'
 import { toutesCategories } from '../lib/requetes'
 
@@ -11,16 +11,14 @@ export default function Categories() {
 
   const groupe = (titre: string, liste: Categorie[]) =>
     liste.length > 0 && (
-      <section className="repas">
-        <h2 className="repas-nom">{titre}</h2>
+      <section className="groupe">
+        <h2 className="groupe-titre">{titre}</h2>
         <div className="carte lignes">
           {liste.map((c) => (
             <Link key={c.id} to={`/reglages/categories/${c.id}`} className="ligne">
-              <span className="ligne-nom">
-                <Pastille teinte={c.teinte} />
-                {c.nom}
-              </span>
-              <span className="ligne-kcal">
+              <Avatar nom={c.nom} teinte={c.teinte} />
+              <span className="ligne-nom">{c.nom}</span>
+              <span className="ligne-montant">
                 {c.budget !== undefined ? `${euros(c.budget)} / mois` : ''}
               </span>
             </Link>

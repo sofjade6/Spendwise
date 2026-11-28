@@ -41,7 +41,7 @@ const ONGLETS = [
   },
   {
     chemin: '/abonnements',
-    nom: 'Abonnements',
+    nom: 'Abos',
     icone: (
       <>
         <path d="M19 12a7 7 0 1 1-2.05-4.95" />

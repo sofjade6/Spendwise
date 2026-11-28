@@ -13,36 +13,32 @@ export function useMois(): string {
   return mois && /^\d{4}-\d{2}$/.test(mois) ? mois : moisCourant()
 }
 
-export default function NavMois({ mois, titre }: { mois: string; titre: string }) {
+/** Pilule « ‹ novembre › » pour passer d'un mois à l'autre. */
+export default function NavMois({ mois }: { mois: string }) {
   const courant = moisCourant()
   const lien = (m: string) => (m === courant ? '?' : `?mois=${m}`)
   const futur = mois >= courant
 
   return (
-    <header className="vue-entete">
-      <div className="jour-nav">
-        <Link className="jour-fleche" to={lien(decalerMois(mois, -1))} aria-label="Mois précédent">
-          ‹
+    <nav className="mois-nav" aria-label="Mois affiché">
+      <Link className="mois-fleche" to={lien(decalerMois(mois, -1))} aria-label="Mois précédent">
+        ‹
+      </Link>
+      <span className="mois-nom">{nomMois(mois)}</span>
+      <Link
+        className="mois-fleche"
+        to={lien(decalerMois(mois, 1))}
+        aria-label="Mois suivant"
+        aria-disabled={futur}
+        tabIndex={futur ? -1 : undefined}
+      >
+        ›
+      </Link>
+      {mois !== courant && (
+        <Link className="mois-retour" to="?">
+          Aujourd’hui
         </Link>
-        <p className="vue-date">
-          {nomMois(mois)}
-          {mois !== courant && (
-            <Link className="jour-retour" to="?">
-              Revenir à ce mois-ci
-            </Link>
-          )}
-        </p>
-        <Link
-          className="jour-fleche"
-          to={lien(decalerMois(mois, 1))}
-          aria-label="Mois suivant"
-          aria-disabled={futur}
-          tabIndex={futur ? -1 : undefined}
-        >
-          ›
-        </Link>
-      </div>
-      <h1 className="vue-titre">{titre}</h1>
-    </header>
+      )}
+    </nav>
   )
 }

@@ -304,7 +304,7 @@ export default function Import() {
                       </select>
                     )}
                   </span>
-                  <span className={`ligne-kcal${l.sens === 'revenu' ? ' revenu' : ''}`}>
+                  <span className={`ligne-montant${l.sens === 'revenu' ? ' revenu' : ''}`}>
                     {eurosSignes(l.montant, l.sens)}
                   </span>
                 </div>

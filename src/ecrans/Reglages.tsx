@@ -34,7 +34,7 @@ export default function Reglages() {
   return (
     <main className="vue">
       <header className="vue-entete">
-        <span className="vue-date">Spendwise</span>
+        <span className="vue-surtitre">Spendwise</span>
         <h1 className="vue-titre">Réglages</h1>
       </header>
 
@@ -63,14 +63,14 @@ export default function Reglages() {
             Catégories et budgets
             <span className="ligne-detail">Noms, couleurs, plafonds mensuels</span>
           </span>
-          <span className="ligne-kcal">›</span>
+          <span className="ligne-montant">›</span>
         </Link>
         <Link to="/import" className="ligne">
           <span className="ligne-nom">
             Importer un relevé bancaire
             <span className="ligne-detail">Fichier CSV exporté depuis ta banque</span>
           </span>
-          <span className="ligne-kcal">›</span>
+          <span className="ligne-montant">›</span>
         </Link>
       </section>
 

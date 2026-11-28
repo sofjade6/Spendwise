@@ -54,7 +54,7 @@ export default function Stats() {
   return (
     <main className="vue">
       <header className="vue-entete">
-        <p className="vue-date">12 derniers mois</p>
+        <p className="vue-surtitre">12 derniers mois</p>
         <h1 className="vue-titre">Stats</h1>
       </header>
 

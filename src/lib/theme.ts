@@ -3,7 +3,7 @@ export type Theme = 'auto' | 'light' | 'dark'
 const CLE = 'spendwise.theme'
 
 /** Couleur de la barre d'état, alignée sur le fond de chaque thème. */
-const FONDS = { light: '#f4f5f3', dark: '#0d1013' }
+const FONDS = { light: '#f2f3f8', dark: '#0b0d17' }
 
 /**
  * Thème choisi sur cet appareil. Une préférence d'affichage, pas une donnée :

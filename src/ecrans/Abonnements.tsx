@@ -1,7 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Link } from 'react-router-dom'
 import db, { type Recurrence } from '../db'
-import Pastille from '../composants/Pastille'
+import Avatar from '../composants/Avatar'
 import { euros, eurosSignes } from '../lib/argent'
 import { cleDuJour, libelleJour } from '../lib/dates'
 import { parId, toutesCategories } from '../lib/requetes'
@@ -24,17 +24,17 @@ export default function Abonnements() {
     const prochaine = prochaineEcheance(r)
     return (
       <Link key={r.id} to={`/abonnements/${r.id}`} className="ligne">
+        <Avatar nom={c?.nom ?? '?'} teinte={c?.teinte ?? 0} />
         <span className="ligne-nom">
           {r.libelle}
           <span className="ligne-detail">
-            <Pastille teinte={c?.teinte ?? 0} />
             {c?.nom ?? 'Sans catégorie'} · le {r.jour === 1 ? '1er' : r.jour}
             {r.jour > 28 && ' (ou fin de mois)'}
             {prochaine && !termine(r) && ` · prochaine : ${libelleJour(prochaine).toLowerCase()}`}
             {r.fin && ` · jusqu’au ${new Date(r.fin + 'T12:00').toLocaleDateString('fr-FR')}`}
           </span>
         </span>
-        <span className={`ligne-kcal${r.sens === 'revenu' ? ' revenu' : ''}`}>{eurosSignes(r.montant, r.sens)}</span>
+        <span className={`ligne-montant${r.sens === 'revenu' ? ' revenu' : ''}`}>{eurosSignes(r.montant, r.sens)}</span>
       </Link>
     )
   }
@@ -42,18 +42,18 @@ export default function Abonnements() {
   return (
     <main className="vue">
       <header className="vue-entete">
-        <p className="vue-date">Chaque mois</p>
+        <p className="vue-surtitre">Chaque mois</p>
         <h1 className="vue-titre">Abonnements</h1>
       </header>
 
       {actives.length > 0 && (
-        <section className="carte vedette" aria-label="Total mensuel">
+        <section className="carte chiffre" aria-label="Total mensuel">
           <span className="carte-titre">Charges fixes</span>
-          <div className="vedette-ligne">
-            <span className="vedette-valeur">{euros(parMois)}</span>
-            <span className="vedette-unite">/ mois</span>
+          <div className="chiffre-ligne">
+            <span className="chiffre-valeur">{euros(parMois)}</span>
+            <span className="chiffre-unite">/ mois</span>
           </div>
-          <p className="vedette-appui">Soit <b>{euros(parMois * 12)}</b> par an</p>
+          <p className="chiffre-appui">Soit <b>{euros(parMois * 12)}</b> par an</p>
         </section>
       )}
 
@@ -62,7 +62,7 @@ export default function Abonnements() {
       </div>
 
       {actives.length === 0 ? (
-        <p className="repas-vide">
+        <p className="vide">
           Loyer, forfait, streaming, salaire… Une fois créés, ils s’ajoutent tout seuls au journal à
           chaque échéance.
         </p>
@@ -71,8 +71,8 @@ export default function Abonnements() {
       )}
 
       {terminees.length > 0 && (
-        <section className="repas">
-          <h2 className="repas-nom">Résiliés</h2>
+        <section className="groupe">
+          <h2 className="groupe-titre">Résiliés</h2>
           <div className="carte lignes">{terminees.map(ligne)}</div>
         </section>
       )}

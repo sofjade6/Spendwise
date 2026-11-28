@@ -2,7 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { Link } from 'react-router-dom'
 import JaugeBudget, { etatBudget } from '../composants/JaugeBudget'
 import NavMois, { useMois } from '../composants/NavMois'
-import Pastille from '../composants/Pastille'
+import Avatar from '../composants/Avatar'
 import { euros } from '../lib/argent'
 import { cleDuJour, joursDansMois, moisCourant } from '../lib/dates'
 import { operationsDuMois, toutesCategories, totaliser } from '../lib/requetes'
@@ -32,24 +32,27 @@ export default function Budgets() {
 
   return (
     <main className="vue">
-      <NavMois mois={mois} titre="Budgets" />
+      <header className="vue-entete">
+        <h1 className="vue-titre">Budgets</h1>
+        <NavMois mois={mois} />
+      </header>
 
       {suivies.length === 0 ? (
-        <p className="repas-vide">
+        <p className="vide">
           Aucun budget défini. Choisis un plafond mensuel pour les catégories que tu veux surveiller,
           dans <Link to="/reglages/categories">Réglages › Catégories</Link>.
         </p>
       ) : (
         <>
-          <section className="carte vedette" aria-label="Total des budgets">
+          <section className="carte chiffre" aria-label="Total des budgets">
             <span className="carte-titre">Reste à dépenser</span>
-            <div className="vedette-ligne">
-              <span className={`vedette-valeur${totalSuivi > totalBudget ? ' negatif' : ''}`}>
+            <div className="chiffre-ligne">
+              <span className={`chiffre-valeur${totalSuivi > totalBudget ? ' negatif' : ''}`}>
                 {totalSuivi > totalBudget ? '−' : ''}
                 {euros(Math.abs(totalBudget - totalSuivi))}
               </span>
             </div>
-            <p className="vedette-appui">
+            <p className="chiffre-appui">
               {euros(totalSuivi)} dépensés sur <b>{euros(totalBudget)}</b> budgétés
               {depasses.length > 0 && (
                 <>
@@ -87,11 +90,9 @@ export default function Budgets() {
           <div className="lignes">
             {libres.map((c) => (
               <Link key={c.id} to={`/reglages/categories/${c.id}`} className="ligne">
-                <span className="ligne-nom">
-                  <Pastille teinte={c.teinte} />
-                  {c.nom}
-                </span>
-                <span className="ligne-kcal">{euros(parCategorie.get(c.id!) ?? 0)}</span>
+                <Avatar nom={c.nom} teinte={c.teinte} />
+                <span className="ligne-nom">{c.nom}</span>
+                <span className="ligne-montant">{euros(parCategorie.get(c.id!) ?? 0)}</span>
               </Link>
             ))}
           </div>

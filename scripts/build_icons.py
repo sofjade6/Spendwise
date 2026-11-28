@@ -2,9 +2,8 @@
 """Genere les icones PNG de la PWA (manifeste + apple-touch-icon).
 
 Aucune dependance : encodeur PNG minimal + rasterisation par sur-echantillonnage.
-La marque est un petit histogramme de trois barres croissantes, aux teintes des
-categories de l'app, pose sur une ligne de base : une depense suivie mois apres
-mois.
+La marque est un petit histogramme de trois barres croissantes sur le bleu
+nuit de l'app, la plus haute au vert citron de la marque.
 
 Usage : python3 scripts/build_icons.py
 """
@@ -16,13 +15,13 @@ from pathlib import Path
 RACINE = Path(__file__).resolve().parent.parent
 ICONES = RACINE / "public" / "icons"
 
-FOND = (0x10, 0x14, 0x18)
-SOCLE = (0x3A, 0x44, 0x4A)
+FOND = (0x15, 0x1A, 0x36)
+SOCLE = (0x3A, 0x42, 0x75)
 # (couleur, hauteur relative de la barre)
 BARRES = [
-    ((0x39, 0x87, 0xE5), 0.45),
-    ((0xD9, 0x59, 0x26), 0.70),
-    ((0x19, 0x9E, 0x70), 1.00),
+    ((0x4A, 0x55, 0x9C), 0.45),
+    ((0x7D, 0x8A, 0xD0), 0.70),
+    ((0xC8, 0xF5, 0x60), 1.00),
 ]
 
 SUR_ECHANTILLONNAGE = 4
