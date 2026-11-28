@@ -1,10 +1,11 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Link } from 'react-router-dom'
-import Avatar from '../composants/Avatar'
+import LigneOperation from '../composants/LigneOperation'
+import { useSuppression } from '../composants/Annulation'
 import NavMois, { useMois } from '../composants/NavMois'
-import { euros, eurosSignes } from '../lib/argent'
-import { cleDuJour, decalerMois, libelleJour, moisCourant } from '../lib/dates'
-import { estPrevue, operationsDuMois, parId, toutesCategories, totaliser, type Ligne } from '../lib/requetes'
+import { euros } from '../lib/argent'
+import { cleDuJour, decalerMois, libelleJour, moisCourant, nomMois } from '../lib/dates'
+import { operationsDuMois, parId, toutesCategories, totaliser, type Ligne } from '../lib/requetes'
 import db from '../db'
 
 const signe = (v: number) => (v < 0 ? '−' : v > 0 ? '+' : '')
@@ -14,6 +15,7 @@ export default function Journal() {
   const ops = useLiveQuery(() => operationsDuMois(mois), [mois])
   const categories = useLiveQuery(toutesCategories)
   const pots = useLiveQuery(() => db.pots.toArray())
+  const { supprimer, supprimerLot, bandeau } = useSuppression()
 
   if (!ops || !categories || !pots) return <main className="vue" />
 
@@ -24,6 +26,19 @@ export default function Journal() {
   const reste = t.revenus - t.maison
   const aujourdhui = cleDuJour()
   const futur = mois > moisCourant()
+
+  /**
+   * Supprime d'un coup toutes les opérations enregistrées du mois. Les
+   * échéances seulement prévues ne sont pas concernées : elles reviennent de
+   * leur abonnement. Les ajouts faits directement sur les pots non plus : ils
+   * ne figurent pas dans le journal.
+   */
+  async function vider() {
+    const ids = ops!.filter((o) => !o.virtuelle).map((o) => o.id!)
+    const n = ids.length
+    if (!confirm(`Supprimer les ${n} opération${n > 1 ? 's' : ''} de ${nomMois(mois)} ? Tu pourras annuler pendant quelques secondes.`)) return
+    await supprimerLot(ids)
+  }
 
   const parJour = new Map<string, Ligne[]>()
   for (const o of ops) parJour.set(o.date, [...(parJour.get(o.date) ?? []), o])
@@ -66,7 +81,7 @@ export default function Journal() {
           <span className="carte-titre">Où va l’argent</span>
           <dl>
             <div><dt>Revenus</dt><dd>{euros(t.revenus)}</dd></div>
-            <div className="moins"><dt>Maison</dt><dd>−{euros(t.maison)}</dd></div>
+            <div className="moins"><dt>Maison</dt><dd>{t.maison ? '−' : ''}{euros(t.maison)}</dd></div>
             <div className="sous-total">
               <dt>Reste</dt>
               <dd>{signe(reste)}{euros(Math.abs(reste))}</dd>
@@ -76,7 +91,7 @@ export default function Journal() {
                 À part
                 {t.misDeCote > 0 && <small>dont {euros(t.misDeCote)} mis de côté</small>}
               </dt>
-              <dd>−{euros(t.apart)}</dd>
+              <dd>{t.apart ? '−' : ''}{euros(t.apart)}</dd>
             </div>
             <div className="total">
               <dt>Il reste</dt>
@@ -113,33 +128,16 @@ export default function Journal() {
                 </span>
               </div>
               <div className="carte lignes">
-                {liste.map((o) => {
-                  const c = cats.get(o.categorieId)
-                  const prevue = estPrevue(o, aujourdhui)
-                  const lien = o.virtuelle ? `/abonnements/${o.recurrenceId}` : `/operation/${o.id}`
-                  return (
-                    <Link
-                      key={o.virtuelle ? `r${o.recurrenceId}-${o.date}` : o.id}
-                      to={lien}
-                      className={`ligne${prevue ? ' prevue' : ''}`}
-                    >
-                      <Avatar nom={c?.nom ?? '?'} teinte={c?.teinte ?? 0} />
-                      <span className="ligne-nom">
-                        {o.libelle}
-                        <span className="ligne-detail">
-                          {prevue && <span className="badge">prévu</span>}
-                          {c?.nom ?? 'Sans catégorie'}
-                          {o.potId !== undefined && nomsPots.has(o.potId) && ` → ${nomsPots.get(o.potId)}`}
-                          {o.recurrenceId !== undefined && ' · abonnement'}
-                          {o.note && ` · ${o.note}`}
-                        </span>
-                      </span>
-                      <span className={`ligne-montant${o.sens === 'revenu' ? ' revenu' : ''}`}>
-                        {eurosSignes(o.montant, o.sens)}
-                      </span>
-                    </Link>
-                  )
-                })}
+                {liste.map((o) => (
+                  <LigneOperation
+                    key={o.virtuelle ? `r${o.recurrenceId}-${o.date}` : o.id}
+                    o={o}
+                    categorie={cats.get(o.categorieId)}
+                    nomPot={o.potId !== undefined ? nomsPots.get(o.potId) : undefined}
+                    aujourdhui={aujourdhui}
+                    onSupprimer={supprimer}
+                  />
+                ))}
               </div>
             </section>
           )
@@ -147,10 +145,17 @@ export default function Journal() {
       )}
 
       {ops.some((o) => !o.virtuelle) && (
-        <Link className="lien-copier" to={`/copier?depuis=${mois}&vers=${decalerMois(mois, 1)}`}>
-          Copier ce mois vers un autre
-        </Link>
+        <div className="actions-mois">
+          <Link className="lien-copier" to={`/copier?depuis=${mois}&vers=${decalerMois(mois, 1)}`}>
+            Copier ce mois vers un autre
+          </Link>
+          <button type="button" className="lien-copier lien-danger" onClick={vider}>
+            Vider ce mois
+          </button>
+        </div>
       )}
+
+      {bandeau}
 
       <Link className="fab" to={`/operation/nouvelle?date=${mois}`} aria-label="Ajouter une opération">
         <svg viewBox="0 0 24 24" aria-hidden="true">

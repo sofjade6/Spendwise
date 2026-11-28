@@ -610,7 +610,8 @@ a {
   text-decoration: none;
 }
 
-.ligne + .ligne {
+/* Séparateur entre deux lignes, qu'elles soient glissables ou non. */
+.lignes > * + * {
   border-top: 1px solid var(--trait);
 }
 
@@ -1545,4 +1546,133 @@ a {
 
 .copie-ligne.ecartee .copie-montant {
   opacity: 0.45;
+}
+
+/* ---------- glisser pour supprimer ---------- */
+
+/* Une carte de lignes coupe ce qui déborde : le bouton rouge révélé reste
+   dans ses coins arrondis. */
+.carte.lignes {
+  overflow: hidden;
+}
+
+.glissable {
+  position: relative;
+  /* La ligne occupe toute la largeur de la carte, pour que le rouge du
+     bouton aille d'un bord à l'autre. */
+  margin: 0 -1.15rem;
+}
+
+.glissable-contenu {
+  position: relative;
+  z-index: 1;
+  background: var(--carte);
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.glissable-contenu .ligne {
+  padding-left: 1.15rem;
+  padding-right: 1.15rem;
+}
+
+.glissable-action {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 92px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font-size: 0.88rem;
+  font-weight: 750;
+  visibility: hidden;
+}
+
+/* Le rouge n'est montré que pendant le glissement : au repos, il ne doit
+   pas dépasser sous l'arrondi d'une ligne. Il remplit toute la ligne, le
+   bouton n'occupant que la partie découverte à droite. */
+.glissable.en-cours {
+  background: var(--alerte);
+}
+
+.glissable.en-cours .glissable-action {
+  visibility: visible;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glissable-contenu {
+    transition: none !important;
+  }
+}
+
+.annulation {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--barre-hauteur) + env(safe-area-inset-bottom) + 1.2rem);
+  transform: translateX(-50%);
+  z-index: 20;
+  width: min(calc(100% - 2rem), 26rem);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 0.75rem 0.75rem 1.1rem;
+  border-radius: 16px;
+  background: var(--encre);
+  color: var(--fond);
+  font-size: 0.9rem;
+  font-weight: 600;
+  box-shadow: 0 8px 24px rgb(10 12 30 / 0.3);
+}
+
+.annulation span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.annulation button {
+  flex: none;
+  padding: 0.4rem 0.8rem;
+  border-radius: 999px;
+  background: var(--citron);
+  color: var(--nuit);
+  font-weight: 800;
+}
+
+/* ---------- épargne du mois ---------- */
+
+.epargne-mois-tete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.epargne-mois-tete .mois-nom {
+  min-width: 5.5rem;
+}
+
+.titre-section {
+  margin-top: 0.4rem;
+}
+
+.actions-mois {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  /* Laisse la place au bouton + flottant à droite. */
+  padding-right: 4rem;
+}
+
+.lien-danger {
+  color: var(--alerte);
 }

@@ -3,9 +3,12 @@ import { Link } from 'react-router-dom'
 import Avatar from '../composants/Avatar'
 import { euros } from '../lib/argent'
 import { lireEpargne } from '../lib/epargne'
+import EpargneDuMois from '../composants/EpargneDuMois'
+import { useMois } from '../composants/NavMois'
 
 export default function Epargne() {
   const epargne = useLiveQuery(lireEpargne)
+  const mois = useMois()
   if (!epargne) return <main className="vue" />
 
   const { pots: etats, sansPot } = epargne
@@ -31,6 +34,10 @@ export default function Epargne() {
           </p>
         )}
       </section>
+
+      <EpargneDuMois mois={mois} />
+
+      <h2 className="carte-titre titre-section">Pots</h2>
 
       {(sansPot.solde !== 0 || sansPot.prevu !== 0) && (
         <section className="carte pot">
