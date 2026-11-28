@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import db, { type Recurrence, type Sens } from '../db'
 import ChoixCategorie from '../composants/ChoixCategorie'
+import Pastille from '../composants/Pastille'
 import { lireMontant, versSaisie } from '../lib/argent'
 import { cleDuJour, moisDe } from '../lib/dates'
 import { toutesCategories } from '../lib/requetes'
@@ -13,6 +14,7 @@ export default function Abonnement() {
   const { id } = useParams()
   const naviguer = useNavigate()
   const categories = useLiveQuery(toutesCategories)
+  const pots = useLiveQuery(() => db.pots.orderBy('ordre').toArray())
   const existant = useLiveQuery(
     async () => (id ? ((await db.recurrences.get(Number(id))) ?? null) : undefined),
     [id],
@@ -25,6 +27,7 @@ export default function Abonnement() {
   const [jour, setJour] = useState(String(new Date().getDate()))
   const [debut, setDebut] = useState(cleDuJour())
   const [fin, setFin] = useState('')
+  const [potId, setPotId] = useState<number>()
   const [charge, setCharge] = useState(false)
 
   useEffect(() => {
@@ -36,15 +39,18 @@ export default function Abonnement() {
     setJour(String(existant.jour))
     setDebut(existant.debut)
     setFin(existant.fin ?? '')
+    setPotId(existant.potId)
     setCharge(true)
   }, [existant, charge])
 
-  if (!categories || (id && existant === undefined)) return <main className="vue" />
+  if (!categories || !pots || (id && existant === undefined)) return <main className="vue" />
   if (existant === null) return <main className="vue"><p className="note">Abonnement introuvable.</p></main>
 
   const centimes = lireMontant(montant)
   const j = Number(jour)
+  const epargne = !!categories.find((c) => c.id === categorieId)?.epargne
   const valide =
+    (!epargne || pots.some((p) => p.id === potId)) &&
     centimes !== null && centimes > 0 &&
     libelle.trim() !== '' &&
     categories.some((c) => c.id === categorieId && c.sens === sens) &&
@@ -63,6 +69,7 @@ export default function Abonnement() {
       jour: j,
       debut,
       fin: fin || undefined,
+      potId: epargne ? potId : undefined,
       genereJusqua: existant?.genereJusqua,
     }
     if (id) {
@@ -116,7 +123,7 @@ export default function Abonnement() {
         <div className="carte">
           <label className="champ champ-large">
             <span className="champ-nom">Libellé</span>
-            <input value={libelle} onChange={(e) => setLibelle(e.target.value)} placeholder="Loyer, Netflix, Salaire…" required />
+            <input value={libelle} onChange={(e) => setLibelle(e.target.value)} placeholder="Loyer, Netflix, Salaire, virement Livret A…" required />
           </label>
           <label className="champ">
             <span className="champ-nom">
@@ -145,6 +152,34 @@ export default function Abonnement() {
           <span className="carte-titre">Catégorie</span>
           <ChoixCategorie categories={categories} sens={sens} valeur={categorieId} onChange={setCategorieId} />
         </div>
+
+        {epargne && (
+          <div className="carte">
+            <span className="carte-titre">Dans quel pot ?</span>
+            {pots.length === 0 ? (
+              <p className="note">
+                Aucun pot d’épargne pour l’instant. <Link to="/epargne/nouveau">Crée un pot</Link> pour y
+                verser cette somme chaque mois.
+              </p>
+            ) : (
+              <div className="choix-categories" role="radiogroup" aria-label="Pot d’épargne">
+                {pots.map((p) => (
+                  <button
+                    key={p.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={p.id === potId}
+                    className="choix-categorie"
+                    onClick={() => setPotId(p.id)}
+                  >
+                    <Pastille teinte={p.teinte} />
+                    {p.nom}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
 
         <div className="actions">
           <button className="bouton" disabled={!valide}>{id ? 'Enregistrer' : 'Créer'}</button>

@@ -72,6 +72,7 @@ export async function genererDates(r: Recurrence, dates: string[]): Promise<void
           montant: r.montant,
           sens: r.sens,
           categorieId: r.categorieId,
+          potId: r.potId,
           libelle: r.libelle,
           recurrenceId: r.id,
           creeLe: Date.now(),
@@ -97,6 +98,7 @@ export async function rattraperEcheances(): Promise<number> {
           montant: r.montant,
           sens: r.sens,
           categorieId: r.categorieId,
+          potId: r.potId,
           libelle: r.libelle,
           recurrenceId: r.id,
           creeLe: Date.now(),
@@ -108,4 +110,28 @@ export async function rattraperEcheances(): Promise<number> {
     }
     return creees
   })
+}
+
+/**
+ * Échéances d'un mois que les abonnements n'ont pas encore passées en
+ * opérations : celles à venir du mois en cours, et toutes celles d'un mois
+ * futur. Elles s'affichent comme prévues, sans être enregistrées ; le jour
+ * venu, le rattrapage les remplace par de vraies opérations.
+ */
+export function echeancesPrevues(recurrences: Recurrence[], mois: string): Operation[] {
+  const fin = bornesMois(mois)[1]
+  return recurrences.flatMap((r) =>
+    echeancesDues(r, fin)
+      .filter((date) => moisDe(date) === mois)
+      .map((date) => ({
+        date,
+        montant: r.montant,
+        sens: r.sens,
+        categorieId: r.categorieId,
+        potId: r.potId,
+        libelle: r.libelle,
+        recurrenceId: r.id,
+        creeLe: 0,
+      })),
+  )
 }

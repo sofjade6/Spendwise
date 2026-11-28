@@ -5,7 +5,8 @@ import NavMois, { useMois } from '../composants/NavMois'
 import Avatar from '../composants/Avatar'
 import { euros } from '../lib/argent'
 import { cleDuJour, joursDansMois, moisCourant } from '../lib/dates'
-import { operationsDuMois, toutesCategories, totaliser } from '../lib/requetes'
+import { operationsDuMois, parId, toutesCategories, totaliser } from '../lib/requetes'
+import type { Categorie } from '../db'
 
 export default function Budgets() {
   const mois = useMois()
@@ -14,7 +15,7 @@ export default function Budgets() {
 
   if (!ops || !categories) return <main className="vue" />
 
-  const { parCategorie } = totaliser(ops)
+  const { parCategorie } = totaliser(ops, parId(categories))
   const depenses = categories.filter((c) => c.sens === 'depense')
   const suivies = depenses.filter((c) => c.budget !== undefined && !c.archivee)
   const libres = depenses.filter(
@@ -65,22 +66,29 @@ export default function Budgets() {
             </p>
           </section>
 
-          <section className="carte jauges">
-            {suivies.map((c) => (
-              <Link key={c.id} to={`/reglages/categories/${c.id}`} className="lien-neutre">
-                <JaugeBudget
-                  nom={c.nom}
-                  teinte={c.teinte}
-                  depense={parCategorie.get(c.id!) ?? 0}
-                  budget={c.budget!}
-                  rythme={rythme}
-                />
-              </Link>
-            ))}
-            {rythme > 0 && rythme < 1 && (
-              <p className="note">Le trait vertical marque la part du mois déjà écoulée.</p>
-            )}
-          </section>
+          {(['maison', 'apart'] as const).map((groupe) => {
+            const liste = suivies.filter((c: Categorie) => (c.groupe ?? 'apart') === groupe)
+            if (liste.length === 0) return null
+            return (
+              <section key={groupe} className="carte jauges">
+                <span className="carte-titre">{groupe === 'maison' ? 'Maison' : 'À part'}</span>
+                {liste.map((c) => (
+                  <Link key={c.id} to={`/reglages/categories/${c.id}`} className="lien-neutre">
+                    <JaugeBudget
+                      nom={c.nom}
+                      teinte={c.teinte}
+                      depense={parCategorie.get(c.id!) ?? 0}
+                      budget={c.budget!}
+                      rythme={rythme}
+                    />
+                  </Link>
+                ))}
+              </section>
+            )
+          })}
+          {rythme > 0 && rythme < 1 && (
+            <p className="note">Le trait vertical marque la part du mois déjà écoulée.</p>
+          )}
         </>
       )}
 

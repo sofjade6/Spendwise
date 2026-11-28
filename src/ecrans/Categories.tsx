@@ -34,7 +34,8 @@ export default function Categories() {
       <div className="actions">
         <Link className="bouton" to="/reglages/categories/nouvelle">+ Nouvelle catégorie</Link>
       </div>
-      {groupe('Dépenses', categories.filter((c) => c.sens === 'depense' && !c.archivee))}
+      {groupe('Maison', categories.filter((c) => c.sens === 'depense' && c.groupe === 'maison' && !c.archivee))}
+      {groupe('À part', categories.filter((c) => c.sens === 'depense' && c.groupe !== 'maison' && !c.archivee))}
       {groupe('Revenus', categories.filter((c) => c.sens === 'revenu' && !c.archivee))}
       {groupe('Archivées', categories.filter((c) => c.archivee))}
     </main>

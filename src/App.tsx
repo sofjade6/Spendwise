@@ -10,6 +10,9 @@ import Reglages from './ecrans/Reglages'
 import Categories from './ecrans/Categories'
 import CategorieEcran from './ecrans/Categorie'
 import Import from './ecrans/Import'
+import Epargne from './ecrans/Epargne'
+import Pot from './ecrans/Pot'
+import PotForm from './ecrans/PotForm'
 import { rattraperEcheances } from './lib/recurrences'
 
 const ONGLETS = [
@@ -31,6 +34,18 @@ const ONGLETS = [
       <>
         <path d="M4 8h16M4 16h16" />
         <path d="M4 8h10M4 16h6" strokeWidth="3.2" />
+      </>
+    ),
+  },
+  {
+    chemin: '/epargne',
+    nom: 'Épargne',
+    icone: (
+      // Tirelire stylisée : un pot et sa fente.
+      <>
+        <path d="M5 11.5a7 6 0 0 1 14 0v3.5a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3z" />
+        <path d="M10 8.5h4" />
+        <path d="M9 18v2M15 18v2" />
       </>
     ),
   },
@@ -98,6 +113,10 @@ export default function App() {
           <Route path="/reglages/categories/nouvelle" element={<CategorieEcran />} />
           <Route path="/reglages/categories/:id" element={<CategorieEcran />} />
           <Route path="/import" element={<Import />} />
+          <Route path="/epargne" element={<Epargne />} />
+          <Route path="/epargne/nouveau" element={<PotForm />} />
+          <Route path="/epargne/:id" element={<Pot />} />
+          <Route path="/epargne/:id/modifier" element={<PotForm />} />
           {/* Une URL inconnue ramène à l'accueil plutôt qu'à un écran blanc. */}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

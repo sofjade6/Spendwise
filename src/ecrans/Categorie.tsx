@@ -1,7 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import db, { type Categorie, type Sens } from '../db'
+import db, { type Categorie, type Groupe, type Sens } from '../db'
 import { lireMontant, versSaisie } from '../lib/argent'
 
 const TEINTES = [1, 2, 3, 4, 5, 6, 7, 8, 0]
@@ -26,6 +26,7 @@ export default function CategorieEcran() {
   const [nom, setNom] = useState('')
   const [sens, setSens] = useState<Sens>('depense')
   const [teinte, setTeinte] = useState(1)
+  const [groupe, setGroupe] = useState<Groupe>('apart')
   const [budget, setBudget] = useState('')
   const [charge, setCharge] = useState(false)
 
@@ -34,6 +35,7 @@ export default function CategorieEcran() {
     setNom(existante.nom)
     setSens(existante.sens)
     setTeinte(existante.teinte)
+    setGroupe(existante.groupe ?? 'apart')
     setBudget(existante.budget !== undefined ? versSaisie(existante.budget) : '')
     setCharge(true)
   }, [existante, charge])
@@ -51,6 +53,7 @@ export default function CategorieEcran() {
       nom: nom.trim(),
       sens,
       teinte,
+      groupe: sens === 'depense' ? groupe : undefined,
       // Un budget n'a de sens que pour une dépense.
       budget: sens === 'depense' ? (centimes ?? undefined) : undefined,
     }
@@ -105,6 +108,30 @@ export default function CategorieEcran() {
           )}
           {centimes === null && <p className="note erreur">Montant illisible : écris par exemple 300 ou 49,90.</p>}
         </div>
+
+        {sens === 'depense' && (
+          <div className="carte">
+            <span className="carte-titre">Groupe</span>
+            <div className="segments" role="radiogroup" aria-label="Groupe">
+              <button type="button" role="radio" className="segment" aria-checked={groupe === 'maison'} onClick={() => setGroupe('maison')}>
+                Maison
+              </button>
+              <button type="button" role="radio" className="segment" aria-checked={groupe === 'apart'} onClick={() => setGroupe('apart')}>
+                À part
+              </button>
+            </div>
+            <p className="note">
+              <b>Maison</b> : ce qui part toujours (loyer, courses, factures). <b>À part</b> : le reste,
+              achats, sorties, argent mis de côté. Le journal montre ce qui reste une fois la maison payée.
+            </p>
+          </div>
+        )}
+
+        {existante?.epargne && (
+          <p className="note">
+            Les dépenses de cette catégorie demandent un pot d’épargne et l’alimentent.
+          </p>
+        )}
 
         <div className="carte">
           <span className="carte-titre">Couleur</span>

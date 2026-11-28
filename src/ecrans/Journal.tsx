@@ -1,57 +1,96 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Link } from 'react-router-dom'
-import type { Operation } from '../db'
 import Avatar from '../composants/Avatar'
 import NavMois, { useMois } from '../composants/NavMois'
 import { euros, eurosSignes } from '../lib/argent'
-import { libelleJour } from '../lib/dates'
-import { operationsDuMois, parId, toutesCategories, totaliser } from '../lib/requetes'
+import { cleDuJour, libelleJour, moisCourant } from '../lib/dates'
+import { estPrevue, operationsDuMois, parId, toutesCategories, totaliser, type Ligne } from '../lib/requetes'
+import db from '../db'
+
+const signe = (v: number) => (v < 0 ? '−' : v > 0 ? '+' : '')
 
 export default function Journal() {
   const mois = useMois()
   const ops = useLiveQuery(() => operationsDuMois(mois), [mois])
   const categories = useLiveQuery(toutesCategories)
+  const pots = useLiveQuery(() => db.pots.toArray())
 
-  if (!ops || !categories) return <main className="vue" />
+  if (!ops || !categories || !pots) return <main className="vue" />
 
   const cats = parId(categories)
-  const { depenses, revenus } = totaliser(ops)
-  const solde = revenus - depenses
+  const nomsPots = new Map(pots.map((p) => [p.id!, p.nom]))
+  const t = totaliser(ops, cats)
+  const solde = t.revenus - t.depenses
+  const reste = t.revenus - t.maison
+  const aujourdhui = cleDuJour()
+  const futur = mois > moisCourant()
 
-  const parJour = new Map<string, Operation[]>()
+  const parJour = new Map<string, Ligne[]>()
   for (const o of ops) parJour.set(o.date, [...(parJour.get(o.date) ?? []), o])
 
   return (
     <main className="vue vue-banniere">
       <section className="banniere" aria-label="Solde du mois">
         <NavMois mois={mois} />
-        <p className="banniere-libelle">Solde du mois</p>
+        <p className="banniere-libelle">{futur ? 'Solde prévu' : 'Il reste ce mois-ci'}</p>
         <p className="banniere-solde">
-          {solde < 0 ? '−' : solde > 0 ? '+' : ''}
+          {signe(solde)}
           {euros(Math.abs(solde))}
         </p>
+        {t.prevu !== 0 && !futur && (
+          <p className="banniere-prevu">
+            dont {signe(t.prevu)}
+            {euros(Math.abs(t.prevu))} encore à venir
+          </p>
+        )}
         <div className="banniere-flux">
           <span className="flux">
             <span className="flux-fleche" aria-hidden="true">↓</span>
             <span>
               <small>Revenus</small>
-              {euros(revenus)}
+              {euros(t.revenus)}
             </span>
           </span>
           <span className="flux">
             <span className="flux-fleche" aria-hidden="true">↑</span>
             <span>
               <small>Dépenses</small>
-              {euros(depenses)}
+              {euros(t.depenses)}
             </span>
           </span>
         </div>
       </section>
 
+      {(t.revenus > 0 || t.depenses > 0) && (
+        <section className="carte cascade" aria-label="Où va l’argent">
+          <span className="carte-titre">Où va l’argent</span>
+          <dl>
+            <div><dt>Revenus</dt><dd>{euros(t.revenus)}</dd></div>
+            <div className="moins"><dt>Maison</dt><dd>−{euros(t.maison)}</dd></div>
+            <div className="sous-total">
+              <dt>Reste</dt>
+              <dd>{signe(reste)}{euros(Math.abs(reste))}</dd>
+            </div>
+            <div className="moins">
+              <dt>
+                À part
+                {t.misDeCote > 0 && <small>dont {euros(t.misDeCote)} mis de côté</small>}
+              </dt>
+              <dd>−{euros(t.apart)}</dd>
+            </div>
+            <div className="total">
+              <dt>Il reste</dt>
+              <dd className={solde < 0 ? 'negatif' : ''}>{signe(solde)}{euros(Math.abs(solde))}</dd>
+            </div>
+          </dl>
+        </section>
+      )}
+
       {ops.length === 0 ? (
         <p className="vide">
-          Aucune opération ce mois-ci. Touche <b>+</b> pour ajouter une dépense, importe un relevé
-          depuis Réglages, ou crée un abonnement : ses échéances apparaîtront ici toutes seules.
+          {futur
+            ? 'Rien de prévu pour ce mois-là. Touche + pour ajouter une dépense ou une rentrée à venir : elle comptera dans le solde prévu.'
+            : 'Aucune opération ce mois-ci. Touche + pour ajouter une dépense, importe un relevé depuis Réglages, ou crée un abonnement : ses échéances apparaîtront ici toutes seules.'}
         </p>
       ) : (
         [...parJour].map(([date, liste]) => {
@@ -68,13 +107,21 @@ export default function Journal() {
               <div className="carte lignes">
                 {liste.map((o) => {
                   const c = cats.get(o.categorieId)
+                  const prevue = estPrevue(o, aujourdhui)
+                  const lien = o.virtuelle ? `/abonnements/${o.recurrenceId}` : `/operation/${o.id}`
                   return (
-                    <Link key={o.id} to={`/operation/${o.id}`} className="ligne">
+                    <Link
+                      key={o.virtuelle ? `r${o.recurrenceId}-${o.date}` : o.id}
+                      to={lien}
+                      className={`ligne${prevue ? ' prevue' : ''}`}
+                    >
                       <Avatar nom={c?.nom ?? '?'} teinte={c?.teinte ?? 0} />
                       <span className="ligne-nom">
                         {o.libelle}
                         <span className="ligne-detail">
+                          {prevue && <span className="badge">prévu</span>}
                           {c?.nom ?? 'Sans catégorie'}
+                          {o.potId !== undefined && nomsPots.has(o.potId) && ` → ${nomsPots.get(o.potId)}`}
                           {o.recurrenceId !== undefined && ' · abonnement'}
                           {o.note && ` · ${o.note}`}
                         </span>

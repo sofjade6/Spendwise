@@ -1,7 +1,7 @@
-import db, { type Categorie, type Operation, type Recurrence } from '../db'
+import db, { MAISON, MIS_DE_COTE, type Categorie, type Mouvement, type Operation, type Pot, type Recurrence } from '../db'
 
 /** Version du format d'export, pour pouvoir migrer un jour sans casser l'ancien. */
-export const FORMAT = 1
+export const FORMAT = 2
 
 export interface Sauvegarde {
   format: number
@@ -10,13 +10,18 @@ export interface Sauvegarde {
   categories: Categorie[]
   operations: Operation[]
   recurrences: Recurrence[]
+  /** Absents des sauvegardes au format 1, antérieures à l'épargne. */
+  pots: Pot[]
+  mouvements: Mouvement[]
 }
 
 export async function construireSauvegarde(): Promise<Sauvegarde> {
-  const [categories, operations, recurrences] = await Promise.all([
+  const [categories, operations, recurrences, pots, mouvements] = await Promise.all([
     db.categories.toArray(),
     db.operations.toArray(),
     db.recurrences.toArray(),
+    db.pots.toArray(),
+    db.mouvements.toArray(),
   ])
   return {
     format: FORMAT,
@@ -25,6 +30,8 @@ export async function construireSauvegarde(): Promise<Sauvegarde> {
     categories,
     operations,
     recurrences,
+    pots,
+    mouvements,
   }
 }
 
@@ -59,7 +66,25 @@ export function analyser(texte: string): Sauvegarde {
       throw new SauvegardeInvalide(`Sauvegarde incomplète : « ${cle} » manque.`)
     }
   }
-  return s as Sauvegarde
+  return migrer(s as Sauvegarde)
+}
+
+/**
+ * Met une sauvegarde au format 1 au niveau de la base actuelle, comme la
+ * migration de Dexie l'a fait pour les données de l'appareil : groupe des
+ * catégories, catégorie « Mis de côté », pots vides.
+ */
+function migrer(s: Sauvegarde): Sauvegarde {
+  if (s.format >= 2) return s
+  const categories = s.categories.map((c) =>
+    c.sens === 'depense' && !c.groupe ? { ...c, groupe: MAISON.has(c.nom) ? ('maison' as const) : ('apart' as const) } : c,
+  )
+  if (!categories.some((c) => c.epargne)) {
+    const id = Math.max(0, ...categories.map((c) => c.id ?? 0)) + 1
+    const ordre = Math.max(0, ...categories.map((c) => c.ordre)) + 1
+    categories.push({ ...MIS_DE_COTE, id, ordre })
+  }
+  return { ...s, categories, pots: s.pots ?? [], mouvements: s.mouvements ?? [] }
 }
 
 /**
@@ -70,11 +95,14 @@ export function analyser(texte: string): Sauvegarde {
  * vers des catégories disparues.
  */
 export async function restaurer(s: Sauvegarde): Promise<void> {
-  await db.transaction('rw', db.categories, db.operations, db.recurrences, async () => {
-    await Promise.all([db.categories.clear(), db.operations.clear(), db.recurrences.clear()])
+  const tables = [db.categories, db.operations, db.recurrences, db.pots, db.mouvements]
+  await db.transaction('rw', tables, async () => {
+    await Promise.all(tables.map((t) => t.clear()))
     await db.categories.bulkPut(s.categories)
     await db.operations.bulkPut(s.operations)
     await db.recurrences.bulkPut(s.recurrences)
+    await db.pots.bulkPut(s.pots)
+    await db.mouvements.bulkPut(s.mouvements)
   })
 }
 

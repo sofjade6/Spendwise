@@ -13,24 +13,30 @@ export function useMois(): string {
   return mois && /^\d{4}-\d{2}$/.test(mois) ? mois : moisCourant()
 }
 
-/** Pilule « ‹ novembre › » pour passer d'un mois à l'autre. */
+/** Jusqu'où l'on peut préparer les mois à venir. */
+const HORIZON = 12
+
+/** Pilule « ‹ novembre › » pour passer d'un mois à l'autre, mois futurs compris. */
 export default function NavMois({ mois }: { mois: string }) {
   const courant = moisCourant()
   const lien = (m: string) => (m === courant ? '?' : `?mois=${m}`)
-  const futur = mois >= courant
+  const auBout = mois >= decalerMois(courant, HORIZON)
 
   return (
     <nav className="mois-nav" aria-label="Mois affiché">
       <Link className="mois-fleche" to={lien(decalerMois(mois, -1))} aria-label="Mois précédent">
         ‹
       </Link>
-      <span className="mois-nom">{nomMois(mois)}</span>
+      <span className="mois-nom">
+        {nomMois(mois)}
+        {mois > courant && <small className="mois-futur">à venir</small>}
+      </span>
       <Link
         className="mois-fleche"
         to={lien(decalerMois(mois, 1))}
         aria-label="Mois suivant"
-        aria-disabled={futur}
-        tabIndex={futur ? -1 : undefined}
+        aria-disabled={auBout}
+        tabIndex={auBout ? -1 : undefined}
       >
         ›
       </Link>

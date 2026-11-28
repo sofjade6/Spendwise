@@ -3,6 +3,14 @@ import Dexie, { type EntityTable } from 'dexie'
 export type Sens = 'depense' | 'revenu'
 
 /**
+ * Groupe d'une catégorie de dépense. « Maison » regroupe ce qui part toujours
+ * (loyer, courses, factures) ; « À part » le reste : achats, sorties, et
+ * l'argent mis de côté. Le journal en déduit ce qui reste une fois la maison
+ * payée.
+ */
+export type Groupe = 'maison' | 'apart'
+
+/**
  * Une catégorie de dépense ou de revenu.
  *
  * La teinte est un rang dans la palette (1 à 8), pas une couleur en dur : la
@@ -17,6 +25,13 @@ export interface Categorie {
   /** Plafond mensuel en centimes. Absent : pas de budget suivi. */
   budget?: number
   ordre: number
+  /** Pour une dépense : Maison ou À part. Absent pour un revenu. */
+  groupe?: Groupe
+  /**
+   * Catégorie de mise de côté : ses opérations demandent un pot d'épargne
+   * et l'alimentent.
+   */
+  epargne?: boolean
   /** Une catégorie archivée disparaît des choix mais reste sur ses opérations. */
   archivee?: boolean
 }
@@ -37,6 +52,8 @@ export interface Operation {
   categorieId: number
   libelle: string
   note?: string
+  /** Pot d'épargne alimenté, pour une opération de mise de côté. */
+  potId?: number
   /** Abonnement qui a généré l'opération, le cas échéant. */
   recurrenceId?: number
   /** Empreinte de la ligne de relevé importée, pour ne jamais l'importer deux fois. */
@@ -51,6 +68,8 @@ export interface Recurrence {
   montant: number
   sens: Sens
   categorieId: number
+  /** Pot alimenté chaque mois, pour un virement d'épargne. */
+  potId?: number
   /**
    * Jour du mois, de 1 à 31. Un 31 tombe le dernier jour des mois plus courts
    * plutôt que de sauter février.
@@ -68,10 +87,37 @@ export interface Recurrence {
   genereJusqua?: string
 }
 
+/** Un pot d'épargne : Livret A, Vacances, Urgence… */
+export interface Pot {
+  id?: number
+  nom: string
+  teinte: number
+  /** Montant visé, en centimes. */
+  objectif?: number
+  ordre: number
+}
+
+/**
+ * Ajout ou retrait fait directement sur un pot, hors du journal : solde de
+ * départ, intérêts, retrait pour un achat. Les mises de côté saisies dans le
+ * journal ne passent pas par ici, elles sont lues sur les opérations.
+ */
+export interface Mouvement {
+  id?: number
+  potId: number
+  date: string
+  /** Centimes, positif pour un ajout, négatif pour un retrait. */
+  montant: number
+  note?: string
+  creeLe: number
+}
+
 const db = new Dexie('spendwise') as Dexie & {
   categories: EntityTable<Categorie, 'id'>
   operations: EntityTable<Operation, 'id'>
   recurrences: EntityTable<Recurrence, 'id'>
+  pots: EntityTable<Pot, 'id'>
+  mouvements: EntityTable<Mouvement, 'id'>
 }
 
 db.version(1).stores({
@@ -83,6 +129,12 @@ db.version(1).stores({
   operations: '++id, date, categorieId, recurrenceId, &[recurrenceId+date], &empreinte',
   recurrences: '++id',
 })
+
+/** Groupe proposé pour les catégories de départ, par nom. */
+export const MAISON = new Set(['Logement', 'Courses', 'Transport', 'Santé', 'Abonnements'])
+
+/** Catégorie de mise de côté, créée avec la base ou à la migration. */
+export const MIS_DE_COTE = { nom: 'Mis de côté', sens: 'depense', teinte: 3, groupe: 'apart', epargne: true } as const
 
 /** Catégories créées à la première ouverture. Modifiables ensuite dans Réglages. */
 const DEPART: Omit<Categorie, 'id' | 'ordre'>[] = [
@@ -97,12 +149,34 @@ const DEPART: Omit<Categorie, 'id' | 'ordre'>[] = [
   { nom: 'Divers', sens: 'depense', teinte: 0 },
   { nom: 'Salaire', sens: 'revenu', teinte: 6 },
   { nom: 'Autres revenus', sens: 'revenu', teinte: 1 },
-]
+].map((c) => (c.sens === 'depense' ? { ...c, groupe: MAISON.has(c.nom) ? 'maison' : 'apart' } : c)) as Omit<
+  Categorie,
+  'id' | 'ordre'
+>[]
+
+db.version(2)
+  .stores({
+    operations: '++id, date, categorieId, recurrenceId, potId, &[recurrenceId+date], &empreinte',
+    pots: '++id, ordre',
+    mouvements: '++id, potId, date',
+  })
+  .upgrade(async (tx) => {
+    // Les catégories existantes reçoivent un groupe d'après leur nom ; celles
+    // créées à la main partent dans « À part », à reclasser dans Réglages.
+    const categories = tx.table<Categorie, number>('categories')
+    await categories.toCollection().modify((c) => {
+      if (c.sens === 'depense' && !c.groupe) c.groupe = MAISON.has(c.nom) ? 'maison' : 'apart'
+    })
+    const dernier = await categories.orderBy('ordre').last()
+    await categories.add({ ...MIS_DE_COTE, ordre: (dernier?.ordre ?? 0) + 1 })
+  })
 
 // `populate` ne s'exécute qu'à la création de la base : supprimer toutes ses
 // catégories ne les fait pas revenir à l'ouverture suivante.
 db.on('populate', (tx) => {
-  tx.table('categories').bulkAdd(DEPART.map((c, ordre) => ({ ...c, ordre })))
+  tx.table('categories').bulkAdd(
+    [...DEPART.slice(0, 9), MIS_DE_COTE, ...DEPART.slice(9)].map((c, ordre) => ({ ...c, ordre })),
+  )
 })
 
 export default db

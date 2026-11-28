@@ -61,9 +61,15 @@ export default function Import() {
     if (!lecture) return null
     const empreintes = lecture.valides.map((v) => v.empreinte)
     const deja = await db.operations.where('empreinte').anyOf(empreintes).toArray()
-    const appris = new Map<string, number>()
+    // Une mise de côté apprise garde aussi son pot : sans lui, la ligne
+    // importée sortirait du compte sans arriver nulle part.
+    const appris = new Map<string, { categorieId: number; potId?: number }>()
     const ops = await db.operations.orderBy('date').toArray()
-    for (const o of ops) appris.set(`${o.sens}|${cleLibelle(o.libelle)}`, o.categorieId)
+    const epargne = new Set(categories?.filter((c) => c.epargne).map((c) => c.id))
+    for (const o of ops) {
+      if (epargne.has(o.categorieId) && o.potId === undefined) continue
+      appris.set(`${o.sens}|${cleLibelle(o.libelle)}`, { categorieId: o.categorieId, potId: o.potId })
+    }
 
     // Opérations saisies à la main ou générées par un abonnement : elles n'ont
     // pas d'empreinte, mais la ligne du relevé peut être la même dépense — le
@@ -94,7 +100,7 @@ export default function Import() {
       }
     }
     return { deja: dejaVues, appris, rapprochees }
-  }, [lecture])
+  }, [lecture, categories])
 
   // Un nouveau fichier ou une autre correspondance repart de zéro.
   useEffect(() => {
@@ -126,13 +132,13 @@ export default function Import() {
     lecture && connu
       ? lecture.valides.map((v) => {
           const doublon = connu.deja.has(v.empreinte)
+          const appris = connu.appris.get(`${v.sens}|${cleLibelle(v.libelle)}`)
           const categorieId =
-            choixCategorie.get(v.empreinte) ??
-            connu.appris.get(`${v.sens}|${cleLibelle(v.libelle)}`) ??
-            categorieParDefaut(categories, v.sens)
+            choixCategorie.get(v.empreinte) ?? appris?.categorieId ?? categorieParDefaut(categories, v.sens)
+          const potId = appris && appris.categorieId === categorieId ? appris.potId : undefined
           const rapprochee = doublon ? undefined : connu.rapprochees.get(v.empreinte)
           const retenue = doublon ? false : rapprochee ? forcees.has(v.empreinte) : !exclues.has(v.empreinte)
-          return { ...v, doublon, rapprochee, categorieId, retenue }
+          return { ...v, doublon, rapprochee, categorieId, potId, retenue }
         })
       : []
   const retenues = lignes.filter((l) => l.retenue && l.categorieId !== undefined)
@@ -147,6 +153,7 @@ export default function Import() {
       montant: l.montant,
       sens: l.sens,
       categorieId: l.categorieId!,
+      potId: l.potId,
       libelle: l.libelle,
       empreinte: l.empreinte,
       creeLe: maintenant,
@@ -297,7 +304,9 @@ export default function Import() {
                         onChange={(e) => setChoixCategorie(new Map(choixCategorie).set(l.empreinte, Number(e.target.value)))}
                       >
                         {categories
-                          .filter((c) => c.sens === l.sens && !c.archivee)
+                          // « Mis de côté » demande un pot, qui ne se choisit pas
+                          // ici : il n'est proposé que s'il a été appris avec le sien.
+                          .filter((c) => c.sens === l.sens && !c.archivee && (!c.epargne || c.id === l.categorieId))
                           .map((c) => (
                             <option key={c.id} value={c.id}>{c.nom}</option>
                           ))}

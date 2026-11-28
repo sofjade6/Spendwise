@@ -1317,3 +1317,158 @@ a {
 .actions-collees .bouton {
   box-shadow: 0 6px 20px rgb(21 26 54 / 0.3);
 }
+
+/* ---------- prévisions ---------- */
+
+.banniere-prevu {
+  font-size: 0.85rem;
+  color: var(--sur-nuit-doux);
+}
+
+.mois-nom small.mois-futur {
+  display: block;
+  margin-top: -0.15rem;
+  font-size: 0.66rem;
+  font-weight: 700;
+  text-transform: none;
+  color: var(--citron);
+}
+
+.mois-nav:not(.banniere .mois-nav) .mois-futur {
+  color: var(--t1);
+}
+
+.badge {
+  display: inline-block;
+  margin-right: 0.4rem;
+  padding: 0 0.45rem;
+  border-radius: 999px;
+  background: var(--carte-creuse);
+  color: var(--encre-douce);
+  font-size: 0.68rem;
+  font-weight: 750;
+  vertical-align: 0.05em;
+}
+
+/* Une opération à venir : en retrait, pour la distinguer de ce qui est
+   déjà passé sans la cacher. */
+.ligne.prevue .avatar {
+  opacity: 0.55;
+}
+
+.ligne.prevue .ligne-montant {
+  color: var(--encre-muette);
+}
+
+/* ---------- cascade Maison / À part ---------- */
+
+.cascade dl {
+  display: flex;
+  flex-direction: column;
+}
+
+.cascade dl div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 0.45rem 0;
+}
+
+.cascade dt {
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.cascade dt small {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--encre-muette);
+}
+
+.cascade dd {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.cascade .moins dt,
+.cascade .moins dd {
+  color: var(--encre-douce);
+  font-weight: 500;
+}
+
+.cascade .moins dt {
+  padding-left: 0.9rem;
+}
+
+.cascade .sous-total,
+.cascade .total {
+  border-top: 1.5px solid var(--trait);
+}
+
+.cascade .total dt,
+.cascade .total dd {
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+
+.cascade dd.negatif {
+  color: var(--alerte);
+}
+
+/* ---------- épargne ---------- */
+
+/* Carte de total sur fond nuit, en écho au bandeau du journal. */
+.carte-nuit {
+  background:
+    radial-gradient(120% 120% at 100% 0%, var(--nuit-2) 0%, transparent 60%),
+    var(--nuit);
+  color: var(--sur-nuit);
+}
+
+.carte-nuit .carte-titre,
+.carte-nuit .chiffre-appui {
+  color: var(--sur-nuit-doux);
+}
+
+.pots {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.pot {
+  color: inherit;
+  text-decoration: none;
+  gap: 0.75rem;
+}
+
+.pot-tete {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.pot-solde {
+  font-size: 1.15rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.pot-objectif {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.actions-ligne {
+  flex-direction: row;
+}
+
+.ligne-bouton {
+  width: 100%;
+  text-align: left;
+}

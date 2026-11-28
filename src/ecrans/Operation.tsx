@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import db, { type Sens } from '../db'
 import ChoixCategorie from '../composants/ChoixCategorie'
+import Pastille from '../composants/Pastille'
 import { lireMontant, versSaisie } from '../lib/argent'
 import { cleDuJour, moisCourant, moisDe } from '../lib/dates'
 import { toutesCategories } from '../lib/requetes'
@@ -13,6 +14,7 @@ export default function Operation() {
   const [params] = useSearchParams()
   const naviguer = useNavigate()
   const categories = useLiveQuery(toutesCategories)
+  const pots = useLiveQuery(() => db.pots.orderBy('ordre').toArray())
   // `null` distingue une opération introuvable d'une requête encore en cours.
   const existante = useLiveQuery(
     async () => (id ? ((await db.operations.get(Number(id))) ?? null) : undefined),
@@ -35,6 +37,7 @@ export default function Operation() {
   const [categorieId, setCategorieId] = useState<number>()
   const [date, setDate] = useState(dateParDefaut)
   const [note, setNote] = useState('')
+  const [potId, setPotId] = useState<number>()
   const [charge, setCharge] = useState(false)
 
   useEffect(() => {
@@ -45,15 +48,20 @@ export default function Operation() {
     setCategorieId(existante.categorieId)
     setDate(existante.date)
     setNote(existante.note ?? '')
+    setPotId(existante.potId)
     setCharge(true)
   }, [existante, charge])
 
-  if (!categories || (id && existante === undefined && !charge)) return <main className="vue" />
+  if (!categories || !pots || (id && existante === undefined && !charge)) return <main className="vue" />
   if (id && existante === null) return <main className="vue"><p className="note">Opération introuvable.</p></main>
 
   const centimes = lireMontant(montant)
   const categorieValide = categories.some((c) => c.id === categorieId && c.sens === sens)
-  const valide = centimes !== null && centimes > 0 && categorieValide && /^\d{4}-\d{2}-\d{2}$/.test(date)
+  const categorie = categories.find((c) => c.id === categorieId)
+  const epargne = !!categorie?.epargne
+  const valide =
+    centimes !== null && centimes > 0 && categorieValide && /^\d{4}-\d{2}-\d{2}$/.test(date) &&
+    (!epargne || pots.some((p) => p.id === potId))
 
   function changerSens(s: Sens) {
     setSens(s)
@@ -70,6 +78,9 @@ export default function Operation() {
       categorieId: categorieId!,
       date,
       note: note.trim() || undefined,
+      // Un pot n'a de sens que pour une mise de côté : changer de catégorie
+      // détache l'opération de son pot.
+      potId: epargne ? potId : undefined,
     }
     if (id) await db.operations.update(Number(id), donnees)
     else await db.operations.add({ ...donnees, creeLe: Date.now() })
@@ -122,6 +133,34 @@ export default function Operation() {
           <span className="carte-titre">Catégorie</span>
           <ChoixCategorie categories={categories} sens={sens} valeur={categorieId} onChange={setCategorieId} />
         </div>
+
+        {epargne && (
+          <div className="carte">
+            <span className="carte-titre">Dans quel pot ?</span>
+            {pots.length === 0 ? (
+              <p className="note">
+                Aucun pot d’épargne pour l’instant. <Link to="/epargne/nouveau">Crée un pot</Link> (Livret A,
+                Vacances…) pour y ranger cette somme.
+              </p>
+            ) : (
+              <div className="choix-categories" role="radiogroup" aria-label="Pot d’épargne">
+                {pots.map((p) => (
+                  <button
+                    key={p.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={p.id === potId}
+                    className="choix-categorie"
+                    onClick={() => setPotId(p.id)}
+                  >
+                    <Pastille teinte={p.teinte} />
+                    {p.nom}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
 
         <div className="carte">
           <label className="champ champ-large">

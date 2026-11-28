@@ -102,6 +102,7 @@ export default function Sauvegarde() {
           <div className="etat"><dt>Opérations</dt><dd>{fichier.operations.length}</dd></div>
           <div className="etat"><dt>Abonnements</dt><dd>{fichier.recurrences.length}</dd></div>
           <div className="etat"><dt>Catégories</dt><dd>{fichier.categories.length}</dd></div>
+          <div className="etat"><dt>Pots d’épargne</dt><dd>{fichier.pots.length}</dd></div>
         </dl>
         <p className="avertissement">
           Tout ce que contient cet appareil sera <b>remplacé</b> par le contenu de ce fichier. Ce qui
