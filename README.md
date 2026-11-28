@@ -91,13 +91,21 @@ src/ecrans/         un fichier par écran
 
 ## Déploiement
 
-Hébergée sur Cloudflare (assets statiques, aucun code serveur). Deux voies :
+Hébergée sur Cloudflare Workers (assets statiques, aucun code serveur), via
+**Workers Builds** connecté à ce dépôt : **tout push sur `main` déclenche une
+build et une mise en ligne**. Réglages (Workers & Pages › spendwise ›
+Settings › Builds) :
 
-- **Intégration Git** (comme KcalApp) : projet connecté à ce dépôt, tout push
-  sur `main` déclenche une mise en ligne. Build `npm run build`, sortie
-  `dist`, version de Node lue dans `.node-version`.
-- **À la main** : `npm run build && npx wrangler deploy` (nécessite
-  `npx wrangler login`).
+| Réglage | Valeur |
+| --- | --- |
+| Branche | `main` |
+| Commande de build | `npm run build` |
+| Commande de déploiement | `npx wrangler deploy` |
+| Version de Node | lue dans `.node-version` |
+
+Le `name` de `wrangler.jsonc` doit rester `spendwise`, le nom du Worker
+connecté, sinon la build échoue. Déploiement manuel toujours possible :
+`npm run build && npx wrangler deploy` (après `npx wrangler login`).
 
 `wrangler.jsonc` sert `index.html` pour toute adresse inconnue (routage côté
 client), et `public/_headers` empêche la mise en cache du service worker.
