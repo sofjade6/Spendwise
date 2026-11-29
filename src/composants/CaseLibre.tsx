@@ -8,10 +8,14 @@ import { lireMontant, versSaisie } from '../lib/argent'
  * Simple aide-mémoire : elle n'entre dans aucun total.
  */
 export default function CaseLibre({ mois }: { mois: string }) {
-  const enregistree = useLiveQuery(async () => (await db.cases.get(mois)) ?? null, [mois])
-  if (enregistree === undefined) return null
+  // useLiveQuery garde le résultat du mois précédent tant que la nouvelle
+  // requête n'a pas répondu : sans vérifier le mois lu, la case d'un mois
+  // s'afficherait dans le suivant, puis y serait enregistrée à la première
+  // frappe.
+  const lu = useLiveQuery(async () => ({ mois, valeur: (await db.cases.get(mois)) ?? null }), [mois])
+  if (!lu || lu.mois !== mois) return null
   // Une saisie par mois : changer de mois repart de ce qui est enregistré.
-  return <Saisie key={mois} mois={mois} depart={enregistree} />
+  return <Saisie key={mois} mois={mois} depart={lu.valeur} />
 }
 
 function Saisie({ mois, depart }: { mois: string; depart: Enregistrement | null }) {
