@@ -28,18 +28,18 @@ function Saisie({ mois, depart }: { mois: string; depart: Enregistrement | null 
   }
 
   return (
-    <section className="carte case-libre" aria-label="Case libre">
+    <section className="case-libre" aria-label="Case libre">
       <input
         className="case-libre-nom"
         value={libelle}
-        placeholder="Montant libre"
+        placeholder="Note"
         onChange={(e) => {
           setLibelle(e.target.value)
           void enregistrer(e.target.value, montant)
         }}
         aria-label="Nom de la case"
       />
-      <label className="copie-montant">
+      <label className="case-libre-montant">
         <input
           inputMode="decimal"
           value={montant}

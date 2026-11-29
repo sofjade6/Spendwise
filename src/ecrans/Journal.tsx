@@ -27,6 +27,7 @@ export default function Journal() {
   const reste = t.revenus - t.maison
   const aujourdhui = cleDuJour()
   const futur = mois > moisCourant()
+  const texteSolde = signe(solde) + euros(Math.abs(solde))
 
   /**
    * Supprime d'un coup toutes les opérations enregistrées du mois. Les
@@ -48,17 +49,23 @@ export default function Journal() {
     <main className="vue vue-banniere">
       <section className="banniere" aria-label="Solde du mois">
         <NavMois mois={mois} />
-        <p className="banniere-libelle">{futur ? 'Solde prévu' : 'Il reste ce mois-ci'}</p>
-        <p className="banniere-solde">
-          {signe(solde)}
-          {euros(Math.abs(solde))}
-        </p>
-        {t.prevu !== 0 && !futur && (
-          <p className="banniere-prevu">
-            dont {signe(t.prevu)}
-            {euros(Math.abs(t.prevu))} encore à venir
-          </p>
-        )}
+        <div className="banniere-haut">
+          <div className="banniere-total">
+            <p className="banniere-libelle">{futur ? 'Solde prévu' : 'Il reste ce mois-ci'}</p>
+            {/* La taille suit la longueur du montant : un gros solde rétrécit
+                pour tenir à côté de la case libre au lieu de passer dessous. */}
+            <p className="banniere-solde" style={{ '--n': texteSolde.length } as React.CSSProperties}>
+              {texteSolde}
+            </p>
+            {t.prevu !== 0 && !futur && (
+              <p className="banniere-prevu">
+                dont {signe(t.prevu)}
+                {euros(Math.abs(t.prevu))} encore à venir
+              </p>
+            )}
+          </div>
+          <CaseLibre mois={mois} />
+        </div>
         {/* L'argent mis de côté est sorti des dépenses : affiché à part, il
             n'est pas compté deux fois. Le solde, lui, ne change pas. */}
         <div className="banniere-flux">
@@ -101,8 +108,6 @@ export default function Journal() {
           </dl>
         </section>
       )}
-
-      <CaseLibre mois={mois} />
 
       {/* Un mois futur a presque toujours des échéances d'abonnements prévues :
           c'est l'absence de saisie propre qui le rend « à préparer ». */}

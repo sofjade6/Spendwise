@@ -1679,32 +1679,78 @@ a {
 
 /* ---------- case libre du journal ---------- */
 
-.case-libre {
-  flex-direction: row;
-  align-items: center;
+/* Le solde et la case libre, côte à côte dans le bandeau. */
+.banniere-haut {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
   gap: 0.6rem;
 }
 
-.case-libre-nom {
-  flex: 1;
+.banniere-total {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
   min-width: 0;
-  padding: 0.5rem 0;
+}
+
+.banniere-haut .banniere-solde {
+  /* Un caractère du montant fait environ 0,62 em : le texte occupe au plus
+     la largeur de sa colonne. */
+  font-size: min(3.2rem, 11vw, calc(100cqi / (var(--n, 8) * 0.64)));
+  white-space: nowrap;
+}
+
+.case-libre {
+  display: flex;
+  flex-direction: column;
+  width: 7.5rem;
+  padding: 0.45rem 0.6rem 0.5rem;
+  border-radius: 16px;
+  background: rgb(255 255 255 / 0.08);
+}
+
+.case-libre input {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
   border: none;
+  border-bottom: 1.5px solid transparent;
   background: none;
-  font-size: 16px;
-  font-weight: 650;
   color: inherit;
+  /* 16px minimum, sinon iOS zoome au focus. */
+  font-size: 16px;
 }
 
-.case-libre-nom:focus {
+.case-libre input:focus {
   outline: none;
+  border-bottom-color: var(--citron);
 }
 
-.case-libre-nom::placeholder {
-  color: var(--encre-muette);
-  font-weight: 500;
+.case-libre input::placeholder {
+  color: var(--sur-nuit-doux);
+  opacity: 0.75;
 }
 
-.case-libre .copie-montant input {
-  width: 7rem;
+.case-libre-nom {
+  font-weight: 600;
+  color: var(--sur-nuit-doux);
+}
+
+.case-libre-montant {
+  display: flex;
+  align-items: baseline;
+  gap: 0.15rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+
+.case-libre-montant input {
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+
+.case-libre-montant input[aria-invalid='true'] {
+  border-bottom-color: var(--alerte);
 }
